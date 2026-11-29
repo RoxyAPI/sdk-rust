@@ -32834,7 +32834,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateSynastryResponse {
-    /// Relationship analysis with strengths, challenges, and overall assessment.
+    /// The weighted relationship balance and further strengths and challenges that complement the interpretation.
     pub analysis: CalculateSynastryResponseAnalysis,
     /// Overall compatibility score (0-100). Calculated from the balance of harmonious vs challenging inter-chart aspects weighted by planet importance.
     #[serde(rename = "compatibilityScore")]
@@ -32842,6 +32842,8 @@ pub struct CalculateSynastryResponse {
     /// All inter-chart (synastry) aspects between person 1 and person 2 planets. Each aspect reveals a specific dynamic in the relationship.
     #[serde(rename = "interAspects")]
     pub inter_aspects: Vec<CalculateSynastryResponseInterAspectsItem>,
+    /// A pair-specific synastry reading in second person, drawn from both birth charts, their inter-aspects and reciprocal house overlays.
+    pub interpretation: CalculateSynastryResponseInterpretation,
     /// Person 1 chart highlights: Ascendant, Sun sign, Moon sign, and plotting positions.
     pub person1: CalculateSynastryResponsePerson1,
     /// Person 2 chart highlights: Ascendant, Sun sign, Moon sign, and plotting positions.
@@ -32999,6 +33001,15 @@ pub struct CalculateSynastryResponsePerson1Ascendant {
     #[serde(rename = "signLocalized", skip_serializing_if = "Option::is_none")]
     pub sign_localized: Option<String>,
 }
+/// A pair-specific synastry reading in second person, drawn from both birth charts, their inter-aspects and reciprocal house overlays.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct CalculateSynastryResponseInterpretation {
+    /// A connected relationship reading through easy contacts, hard contacts and reciprocal house overlays, ending with guidance for the bond.
+    pub detailed: String,
+    /// The strongest personal contact and its counterweight of ease or friction, addressed to person 1 as you and person 2 as they.
+    pub summary: String,
+}
 /// One entry of `interAspects`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -33007,7 +33018,7 @@ pub struct CalculateSynastryResponseInterAspectsItem {
     pub angle: f64,
     /// Aspect nature: harmonious, challenging, or neutral.
     pub interpretation: String,
-    /// Aspect meaning with relationship-specific context for this planet pair.
+    /// The second-person reading of this contact, with reference name and nature, themes and relationship guidance.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub meaning: Option<CalculateSynastryResponseInterAspectsItemMeaning>,
     /// Distance from exact aspect in degrees. Tighter orb means stronger influence.
@@ -33030,40 +33041,40 @@ pub struct CalculateSynastryResponseInterAspectsItem {
     #[serde(rename = "typeLocalized", skip_serializing_if = "Option::is_none")]
     pub type_localized: Option<String>,
 }
-/// Aspect meaning with relationship-specific context for this planet pair.
+/// The second-person reading of this contact, with reference name and nature, themes and relationship guidance.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateSynastryResponseInterAspectsItemMeaning {
-    /// Aspect meaning in short and long form.
+    /// The pair-specific reading of this contact in short and long form, addressed to person 1.
     pub description: CalculateSynastryResponseInterAspectsItemMeaningDescription,
-    /// Keywords associated with this aspect type.
+    /// Themes of this contact drawn from both planets and the aspect.
     pub keywords: Vec<String>,
     /// Aspect display name.
     pub name: String,
-    /// How this aspect type is characterised in its reference card, in the requested language, exactly like the name, description and keywords beside it. Branch on the aspect-level interpretation field instead, which is always English.
+    /// How this aspect type is characterised in its reference card, in the requested language. Branch on the aspect-level interpretation field instead, which is always English.
     pub nature: String,
-    /// How this specific planetary pair aspect manifests in relationships.
+    /// A pair-specific way to keep this contact alive or meet its friction. Contacts between Uranus, Neptune and Pluto describe the shared generational backdrop.
     #[serde(rename = "relationshipContext")]
     pub relationship_context: String,
 }
-/// Aspect meaning in short and long form.
+/// The pair-specific reading of this contact in short and long form, addressed to person 1.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateSynastryResponseInterAspectsItemMeaningDescription {
-    /// Detailed aspect description.
+    /// A second reading of this planet pair and how the contact shapes your relationship.
     pub long: String,
-    /// Brief aspect description.
+    /// The inter-chart contact and what it means for this planet pair, addressed to person 1.
     pub short: String,
 }
-/// Relationship analysis with strengths, challenges, and overall assessment.
+/// The weighted relationship balance and further strengths and challenges that complement the interpretation.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateSynastryResponseAnalysis {
-    /// Potential friction points and growth opportunities from challenging aspects.
+    /// Relationship challenges from the leading hard major contacts, prioritizing those not covered in interpretation, with ways to meet the tension.
     pub challenges: Vec<String>,
-    /// Overall relationship analysis narrative based on aspect patterns.
+    /// The weighted balance of ease and friction across the major inter-chart contacts, addressed to person 1.
     pub overall: String,
-    /// Areas where the relationship naturally thrives based on harmonious aspects.
+    /// Relationship strengths from the leading harmonious major contacts, prioritizing those not covered in interpretation, each read for this planet pair.
     pub strengths: Vec<String>,
 }
 /// Request body of `calculateSynastry`.
@@ -37206,7 +37217,7 @@ pub struct CalculateCompatibilityResponse {
     pub aspect_breakdown: CalculateCompatibilityResponseAspectBreakdown,
     /// Compatibility breakdown by life area. Each category evaluates specific planetary pair interactions that govern that domain.
     pub categories: CalculateCompatibilityResponseCategories,
-    /// Potential friction points based on challenging inter-chart aspects. Each includes specific guidance for navigating the tension.
+    /// Relationship challenges from the leading hard major contacts, prioritizing those not covered in the synastry interpretation, with ways to meet the tension. Matches analysis.challenges on synastry for the same ordered pair.
     pub challenges: Vec<String>,
     /// Elemental balance comparison. Shows how fire, earth, air, and water energy is distributed across both charts.
     #[serde(rename = "elementBalance")]
@@ -37224,7 +37235,7 @@ pub struct CalculateCompatibilityResponse {
     /// Sign-by-sign compatibility analysis for the four key relationship planets. Each entry describes how the two signs interact through that planetary lens.
     #[serde(rename = "signCompatibility")]
     pub sign_compatibility: CalculateCompatibilityResponseSignCompatibility,
-    /// Top relationship strengths based on harmonious inter-chart aspects. Each includes the planet pair, aspect type, and relationship-specific interpretation.
+    /// Relationship strengths from the leading harmonious major contacts, prioritizing those not covered in the synastry interpretation. Matches analysis.strengths on synastry for the same ordered pair.
     pub strengths: Vec<String>,
     /// Narrative overview of the relationship compatibility, highlighting the dominant themes.
     pub summary: String,
@@ -37405,7 +37416,7 @@ pub struct CalculateCompatibilityResponsePersonsPerson1Mars {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateCompatibilityResponseKeyAspectsItem {
-    /// Relationship-specific interpretation of this aspect between the two charts.
+    /// The inter-chart contact and what it means for this planet pair, addressed to person 1 as you and person 2 as they. Matches meaning.description.short on synastry for the same ordered pair.
     pub description: String,
     /// Aspect nature. Harmonious flows easily. Challenging creates growth-oriented tension.
     pub interpretation: CalculateCompatibilityResponseKeyAspectsItemInterpretation,
