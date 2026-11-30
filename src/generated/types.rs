@@ -11347,7 +11347,7 @@ pub struct GetUpcomingMoonPhasesResponse {
 pub struct GetUpcomingMoonPhasesResponsePhasesItem {
     /// Date of this moon phase transition (YYYY-MM-DD).
     pub date: String,
-    /// Lunar phase name (New Moon, First Quarter Moon, Full Moon, Third Quarter Moon).
+    /// Lunar phase name, canonical English in every language: New Moon, First Quarter Moon, Full Moon or Last Quarter Moon.
     pub phase: String,
 }
 /// Path and query parameters of `getUpcomingMoonPhases`.
@@ -11651,9 +11651,8 @@ pub struct GetSubDashasResponseMahadashaPeriod {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Theoretical start of this period, present ONLY when the birth date truncated it. The Vimshottari cycle is already running when a native is born, so the period in force at birth began earlier: startDate is clipped to the birth moment while this field keeps the real start. Its presence is also why the first period of a chart can contain fewer than 9 sub-periods, the earlier ones having finished before birth. Absent on every period that runs its full length.
     #[serde(rename = "nominalStartDate", skip_serializing_if = "Option::is_none")]
     pub nominal_start_date: Option<String>,
@@ -11798,9 +11797,8 @@ pub struct GetSubDashasResponseAntardashasItem {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Parent Mahadasha lord under which this Antardasha sub-period runs.
     #[serde(rename = "mahadashaLord")]
     pub mahadasha_lord: GetSubDashasResponseAntardashasItemMahadashaLord,
@@ -12064,9 +12062,8 @@ pub struct GetSookshmaDashasResponseSookshmaDashasItem {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Parent Mahadasha lord under which this Antardasha sub-period runs.
     #[serde(rename = "mahadashaLord")]
     pub mahadasha_lord: GetSookshmaDashasResponseSookshmaDashasItemMahadashaLord,
@@ -12223,9 +12220,8 @@ pub struct GetSookshmaDashasResponsePratyantardashaPeriod {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Parent Mahadasha lord under which this Antardasha sub-period runs.
     #[serde(rename = "mahadashaLord")]
     pub mahadasha_lord: GetSookshmaDashasResponsePratyantardashaPeriodMahadashaLord,
@@ -13405,9 +13401,8 @@ pub struct GetPratyantardashasResponsePratyantardashasItem {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Parent Mahadasha lord under which this Antardasha sub-period runs.
     #[serde(rename = "mahadashaLord")]
     pub mahadasha_lord: GetPratyantardashasResponsePratyantardashasItemMahadashaLord,
@@ -13585,9 +13580,8 @@ pub struct GetPratyantardashasResponseAntardashaPeriod {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Parent Mahadasha lord under which this Antardasha sub-period runs.
     #[serde(rename = "mahadashaLord")]
     pub mahadasha_lord: GetPratyantardashasResponseAntardashaPeriodMahadashaLord,
@@ -13884,9 +13878,8 @@ pub struct GetPranaDashasResponseSookshmaPeriod {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Parent Mahadasha lord under which this Antardasha sub-period runs.
     #[serde(rename = "mahadashaLord")]
     pub mahadasha_lord: GetPranaDashasResponseSookshmaPeriodMahadashaLord,
@@ -14071,9 +14064,8 @@ pub struct GetPranaDashasResponsePranaDashasItem {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Parent Mahadasha lord under which this Antardasha sub-period runs.
     #[serde(rename = "mahadashaLord")]
     pub mahadasha_lord: GetPranaDashasResponsePranaDashasItemMahadashaLord,
@@ -14988,7 +14980,7 @@ pub struct GetMoonCalendarResponseCalendarItem {
     pub date: String,
     /// Moon illumination percentage (0-100) at noon on this date.
     pub illumination: f64,
-    /// Lunar phase name for this date.
+    /// Lunar phase name for this date, canonical English in every language. A quarter day carries New Moon, First Quarter Moon, Full Moon or Last Quarter Moon; other days Waxing Crescent Moon, Waxing Gibbous Moon, Waning Gibbous Moon or Waning Crescent Moon.
     pub phase: String,
     /// Tropical zodiac sign the Moon occupies at noon UTC on this date, canonical English. Use it to key a sign glyph or a moon-in-sign planting and ritual guide.
     pub sign: String,
@@ -16630,9 +16622,8 @@ pub struct GetMajorDashasResponseMahadashasItem {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Theoretical start of this period, present ONLY when the birth date truncated it. The Vimshottari cycle is already running when a native is born, so the period in force at birth began earlier: startDate is clipped to the birth moment while this field keeps the real start. Its presence is also why the first period of a chart can contain fewer than 9 sub-periods, the earlier ones having finished before birth. Absent on every period that runs its full length.
     #[serde(rename = "nominalStartDate", skip_serializing_if = "Option::is_none")]
     pub nominal_start_date: Option<String>,
@@ -20259,6 +20250,8 @@ pub struct GetCurrentMoonPhaseResponse {
     pub distance: f64,
     /// Moon illumination percentage (0-100). 0 = New Moon, 100 = Full Moon.
     pub illumination: f64,
+    /// Moon phase interpretation for the requested date, time and timezone, composed from the phase, the Moon sign and the coming primary phase.
+    pub interpretation: GetCurrentMoonPhaseResponseInterpretation,
     /// Moon phase meaning and astrological interpretation. Includes energy direction, keywords, and guidance for this lunar phase.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub meaning: Option<GetCurrentMoonPhaseResponseMeaning>,
@@ -20271,7 +20264,7 @@ pub struct GetCurrentMoonPhaseResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetCurrentMoonPhaseResponseMeaning {
-    /// Astrological interpretation of this lunar phase and its influence on activities, emotions, and intentions.
+    /// Reading of this lunar phase with the Moon in its current sign: what the day favors, its gift, and its strain with the way through. Written to the reader in the second person; consecutive days in the same phase and sign read different text.
     pub description: String,
     /// Lunar energy direction: waxing (building), waning (releasing), new (beginning), or full (culmination).
     pub energy: GetCurrentMoonPhaseResponseMeaningEnergy,
@@ -20279,7 +20272,7 @@ pub struct GetCurrentMoonPhaseResponseMeaning {
     pub illumination: String,
     /// Key themes and activities aligned with this moon phase.
     pub keywords: Vec<String>,
-    /// Moon phase display name.
+    /// Display name of the phase the reading covers, translated to the requested language: on the date a New Moon, First Quarter Moon, Full Moon or Last Quarter Moon is exact, that phase; otherwise the phase in progress. The canonical English value for logic is phase.
     pub name: String,
     /// Moon phase emoji symbol.
     pub symbol: String,
@@ -20292,6 +20285,15 @@ string_enum! {
         New = "new",
         Full = "full",
     }
+}
+/// Moon phase interpretation for the requested date, time and timezone, composed from the phase, the Moon sign and the coming primary phase.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetCurrentMoonPhaseResponseInterpretation {
+    /// Daily moon phase reading: the gift and strain of the phase in the Moon sign; the primary phase (New Moon, First Quarter Moon, Full Moon or Last Quarter Moon) when it is exact today or tomorrow, otherwise how far the phase has run between two primaries; the next primary phase and its date in the request timezone; and a closing line for the day, written with its reading. Paragraphs are separated by blank lines; the same request inputs read the same text.
+    pub detailed: String,
+    /// One sentence naming the phase and the Moon sign and what the day favors. On the day a primary phase is exact, it names that primary.
+    pub summary: String,
 }
 /// Path and query parameters of `getCurrentMoonPhase`.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -20345,6 +20347,8 @@ pub struct GetCurrentDashaResponse {
     /// Significations of each of the twelve bhavas (houses), keyed by house number 1 to 12, as short keywords. Bhava 1 is the Lagna (self, body, vitality), 2 wealth and speech, 4 home and mother, 7 marriage and partnership, 10 career and status, 11 gains. Use it to label the house numbers returned elsewhere in the response: a Vimshottari dasha period signifying houses 2, 7 and 8, or a KP significator carrying houses 11 and 6, becomes readable text without a separate lookup call. Returned once per response rather than repeated per period, and localized by the lang query parameter alongside every other interpretation field.
     #[serde(rename = "houseThemes", skip_serializing_if = "Option::is_none")]
     pub house_themes: Option<GetCurrentDashaResponseHouseThemes>,
+    /// Composed Vimshottari reading of the current life phase and what comes next, based on the birth chart in the selected ayanamsa.
+    pub interpretation: GetCurrentDashaResponseInterpretation,
     /// Mahadasha (major planetary period) in the 120-year Vimshottari dasha cycle. Start and end dates are determined by Moon nakshatra at birth.
     pub mahadasha: GetCurrentDashaResponseMahadasha,
     /// Sidereal (nirayana) longitude of the birth Moon in degrees, 0 to 360, measured in the ayanamsa frame reported below. This single value determines the birth nakshatra and therefore every dasha start and end date in this response. Compare it against a reference chart to reconcile any date difference at its source.
@@ -20396,9 +20400,8 @@ pub struct GetCurrentDashaResponseSookshmaDasha {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Parent Mahadasha lord under which this Antardasha sub-period runs.
     #[serde(rename = "mahadashaLord")]
     pub mahadasha_lord: GetCurrentDashaResponseSookshmaDashaMahadashaLord,
@@ -20625,9 +20628,8 @@ pub struct GetCurrentDashaResponsePratyantardasha {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Parent Mahadasha lord under which this Antardasha sub-period runs.
     #[serde(rename = "mahadashaLord")]
     pub mahadasha_lord: GetCurrentDashaResponsePratyantardashaMahadashaLord,
@@ -20767,9 +20769,8 @@ pub struct GetCurrentDashaResponsePranaDasha {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Parent Mahadasha lord under which this Antardasha sub-period runs.
     #[serde(rename = "mahadashaLord")]
     pub mahadasha_lord: GetCurrentDashaResponsePranaDashaMahadashaLord,
@@ -20954,9 +20955,8 @@ pub struct GetCurrentDashaResponseMahadasha {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Theoretical start of this period, present ONLY when the birth date truncated it. The Vimshottari cycle is already running when a native is born, so the period in force at birth began earlier: startDate is clipped to the birth moment while this field keeps the real start. Its presence is also why the first period of a chart can contain fewer than 9 sub-periods, the earlier ones having finished before birth. Absent on every period that runs its full length.
     #[serde(rename = "nominalStartDate", skip_serializing_if = "Option::is_none")]
     pub nominal_start_date: Option<String>,
@@ -21052,6 +21052,15 @@ string_enum! {
         Mercury = "Mercury",
     }
 }
+/// Composed Vimshottari reading of the current life phase and what comes next, based on the birth chart in the selected ayanamsa.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetCurrentDashaResponseInterpretation {
+    /// Chart-based reading of the current Vimshottari period, its progress at the reading instant, the finer timing and the next period. Paragraphs are separated by blank lines.
+    pub detailed: String,
+    /// Overview of the running Mahadasha and Antardasha at datetime, or now when omitted, with the approaching major transition when applicable.
+    pub summary: String,
+}
 /// Significations of each of the twelve bhavas (houses), keyed by house number 1 to 12, as short keywords. Bhava 1 is the Lagna (self, body, vitality), 2 wealth and speech, 4 home and mother, 7 marriage and partnership, 10 career and status, 11 gains. Use it to label the house numbers returned elsewhere in the response: a Vimshottari dasha period signifying houses 2, 7 and 8, or a KP significator carrying houses 11 and 6, becomes readable text without a separate lookup call. Returned once per response rather than repeated per period, and localized by the lang query parameter alongside every other interpretation field.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -21098,9 +21107,8 @@ pub struct GetCurrentDashaResponseAntardasha {
     /// End datetime of this dasha period. Adjusted to the requested timezone offset.
     #[serde(rename = "endDate")]
     pub end_date: String,
-    /// Vedic interpretation of the planetary period describing themes, karmic lessons, and life areas affected by this graha.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub interpretation: Option<String>,
+    /// Vimshottari period reading composed from the birth chart in the selected ayanamsa: the period lord house, rulership, dignity and relation to the lord above, where applicable. Sookshma and Prana carry a short reading for their finer timing.
+    pub interpretation: String,
     /// Parent Mahadasha lord under which this Antardasha sub-period runs.
     #[serde(rename = "mahadashaLord")]
     pub mahadasha_lord: GetCurrentDashaResponseAntardashaMahadashaLord,
