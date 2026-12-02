@@ -1228,7 +1228,7 @@ pub struct BasicDreamSymbol {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct SearchCrystalsResponse {
-    /// Matching crystal summaries. Call /crystals/{id} for full healing properties.
+    /// Matching crystal summaries. Call /crystals/{id} for full meanings.
     pub crystals: Vec<SearchCrystalsResponseCrystalsItem>,
     /// Maximum crystals returned per page.
     pub limit: f64,
@@ -5940,7 +5940,7 @@ pub struct ListCrystalsParams {
     /// Filter by crystal color (partial match, case-insensitive). E.g., "pink", "green", "blue", "purple". Use GET /colors for valid values.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
-    /// Filter by elemental association, case-insensitive. Valid values: Earth, Water, Fire, Air, Storm.
+    /// Filter by elemental association, case-insensitive. Valid values: Earth, Water, Fire, Air.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub element: Option<ListCrystalsParamsElement>,
     /// Response language (BCP 47). Supported: en, tr, de, es, hi, pt, fr, ru, zh-Hans, zh-Hant. Defaults to en. Coverage varies by domain, and a field with no translation in the requested language returns English.
@@ -5992,7 +5992,7 @@ string_enum! {
     }
 }
 string_enum! {
-    /// Filter by elemental association, case-insensitive. Valid values: Earth, Water, Fire, Air, Storm.
+    /// Filter by elemental association, case-insensitive. Valid values: Earth, Water, Fire, Air.
     ListCrystalsParamsElement {
         Earth = "Earth",
         Water = "Water",
@@ -21316,7 +21316,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetCrystalsByZodiacResponse {
-    /// Crystal summaries for this zodiac sign. Call /crystals/{id} for full healing properties.
+    /// Crystal summaries for this zodiac sign. Call /crystals/{id} for full meanings.
     pub crystals: Vec<GetCrystalsByZodiacResponseCrystalsItem>,
     /// Maximum crystals returned per page.
     pub limit: f64,
@@ -21393,7 +21393,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetCrystalsByElementResponse {
-    /// Crystal summaries for this element. Call /crystals/{id} for full healing properties.
+    /// Crystal summaries for this element. Call /crystals/{id} for full meanings.
     pub crystals: Vec<GetCrystalsByElementResponseCrystalsItem>,
     /// The element that was queried.
     pub element: String,
@@ -21465,7 +21465,7 @@ string_enum! {
 pub struct GetCrystalsByChakraResponse {
     /// The chakra energy center that was queried.
     pub chakra: String,
-    /// Crystal summaries for this chakra. Call /crystals/{id} for full healing properties.
+    /// Crystal summaries for this chakra. Call /crystals/{id} for full meanings.
     pub crystals: Vec<GetCrystalsByChakraResponseCrystalsItem>,
     /// Maximum crystals returned per page.
     pub limit: f64,
@@ -21544,7 +21544,7 @@ pub struct GetCrystalResponse {
     pub chakras: Vec<String>,
     /// Primary colors of this crystal variety. Null when color data is unavailable. Useful for color-based crystal selection and filtering.
     pub colors: Option<Vec<String>>,
-    /// Overview of the crystal covering its primary healing purpose, spiritual significance, and key benefits.
+    /// Overview of the crystal: what the stone is, where it comes from, and its place in crystal lore.
     pub description: String,
     /// Elemental associations (Earth, Water, Fire, Air, Storm) connecting the crystal to natural forces and energy types. Null when elemental data is unavailable.
     pub elements: Option<Vec<String>>,
@@ -21555,16 +21555,16 @@ pub struct GetCrystalResponse {
     /// URL to a high-quality crystal photograph. Use for visual crystal guides, product listings, and crystal identification features.
     #[serde(rename = "imageUrl")]
     pub image_url: Option<String>,
-    /// Keywords capturing the core healing properties and spiritual themes of this crystal. The count varies by stone, from a single keyword up to twenty. Null when keyword data is unavailable.
+    /// Keywords capturing the core themes of this crystal in crystal lore. The count varies by stone, from a single keyword up to twenty. Null when keyword data is unavailable.
     pub keywords: Option<Vec<String>>,
-    /// Detailed healing interpretations across three areas: spiritual and metaphysical, emotional and psychological, and physical body associations.
+    /// Interpretations across three areas: spiritual and metaphysical, emotional and psychological, and the stone in physical practice and care.
     pub meaning: GetCrystalResponseMeaning,
     /// Display name of the crystal or healing stone.
     pub name: String,
     /// Numerological vibration number linking this crystal to numerology meanings. Connects crystal healing with numerology practice.
     #[serde(rename = "numericalVibration")]
     pub numerical_vibration: f64,
-    /// Crystal identifiers that pair well with this stone for enhanced healing combinations. Use for crystal grid and pairing recommendations.
+    /// Crystal identifiers that pair well with this stone as complementary combinations. Use for crystal grid and pairing recommendations.
     #[serde(rename = "pairsWith")]
     pub pairs_with: Vec<String>,
     /// Ruling planet or celestial body associated with this crystal in astrological tradition. Null when planetary association is unavailable.
@@ -21573,15 +21573,15 @@ pub struct GetCrystalResponse {
     #[serde(rename = "zodiacSigns")]
     pub zodiac_signs: Option<Vec<String>>,
 }
-/// Detailed healing interpretations across three areas: spiritual and metaphysical, emotional and psychological, and physical body associations.
+/// Interpretations across three areas: spiritual and metaphysical, emotional and psychological, and the stone in physical practice and care.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetCrystalResponseMeaning {
-    /// Emotional healing properties including stress relief, relationship support, and emotional balance benefits.
+    /// Emotional and psychological qualities crystal tradition associates with this stone.
     pub emotional: String,
-    /// Physical healing associations traditionally attributed to this crystal in crystal healing practice. Null when physical healing data is unavailable.
+    /// The stone in practice: how it is traditionally worn, carried, placed and cared for, with any handling or water safety note. Null when unavailable.
     pub physical: Option<String>,
-    /// Spiritual and metaphysical healing properties including energy work, meditation benefits, and higher consciousness connections. Null when spiritual interpretation is unavailable.
+    /// Spiritual and metaphysical associations from crystal lore: chakra placement, meditation and contemplative practice. Null when spiritual interpretation is unavailable.
     pub spiritual: Option<String>,
 }
 /// Path and query parameters of `getCrystal`.
@@ -21635,7 +21635,7 @@ pub struct GetCrystalPairingsResponsePairingsItem {
     /// URL to paired crystal photograph.
     #[serde(rename = "imageUrl")]
     pub image_url: Option<String>,
-    /// Healing property keywords for the paired crystal. Null when keyword data is unavailable.
+    /// Theme keywords for the paired crystal. Null when keyword data is unavailable.
     pub keywords: Option<Vec<String>>,
     /// Paired crystal display name.
     pub name: String,
@@ -22015,7 +22015,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetBirthstonesResponse {
-    /// Birthstone crystals for this month. Call /crystals/{id} for full healing properties.
+    /// Birthstone crystals for this month. Call /crystals/{id} for full meanings.
     pub crystals: Vec<GetBirthstonesResponseCrystalsItem>,
     /// The month number that was queried (1-12).
     pub month: f64,
@@ -23655,7 +23655,7 @@ pub struct GenerateSolarReturnResponseLocation {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GenerateSolarReturnResponseInterpretation {
-    /// Key life areas and themes highlighted by this solar return chart. Focus on these for the birthday year.
+    /// Life areas this solar return emphasizes, most important first: the house of the return Sun, the house of the return Moon, then houses holding two or more bodies (at most four).
     #[serde(rename = "keyThemes")]
     pub key_themes: Vec<String>,
     /// Explanation of how to use solar return charts for annual forecasting, identifying yearly themes, and timing predictions.
@@ -30848,7 +30848,7 @@ pub struct CastThreeCardResponse {
     pub seed: Option<String>,
     /// Name of the tarot spread used (e.g. Three-Card, Celtic Cross, Career, Love).
     pub spread: String,
-    /// Narrative summary that connects the cards drawn across the spread positions into one cohesive reading.
+    /// The whole spread read together: how its key cards connect, the weight of Major Arcana, a leading suit and notable reversals, closing on where your own choices come in.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
 }
@@ -30858,7 +30858,7 @@ pub struct CastThreeCardResponse {
 pub struct CastThreeCardResponsePositionsItem {
     /// The `card` field.
     pub card: DrawnCard,
-    /// Position-specific interpretation of the drawn card, explaining how this card meaning applies to this particular spread position.
+    /// The drawn card read in this position, by its orientation: the card named, the role of the position, then what the card means there. On a custom spread, the interpretation you supplied for the position.
     pub interpretation: String,
     /// Position name describing what this card reveals (e.g. Past, Present, Future, Challenge).
     pub name: String,
@@ -30994,7 +30994,7 @@ pub struct CastLoveSpreadResponse {
     pub seed: Option<String>,
     /// Name of the tarot spread used (e.g. Three-Card, Celtic Cross, Career, Love).
     pub spread: String,
-    /// Narrative summary that connects the cards drawn across the spread positions into one cohesive reading.
+    /// The whole spread read together: how its key cards connect, the weight of Major Arcana, a leading suit and notable reversals, closing on where your own choices come in.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
 }
@@ -31004,7 +31004,7 @@ pub struct CastLoveSpreadResponse {
 pub struct CastLoveSpreadResponsePositionsItem {
     /// The `card` field.
     pub card: DrawnCard,
-    /// Position-specific interpretation of the drawn card, explaining how this card meaning applies to this particular spread position.
+    /// The drawn card read in this position, by its orientation: the card named, the role of the position, then what the card means there. On a custom spread, the interpretation you supplied for the position.
     pub interpretation: String,
     /// Position name describing what this card reveals (e.g. Past, Present, Future, Challenge).
     pub name: String,
@@ -31235,7 +31235,7 @@ pub struct CastCustomSpreadResponse {
 pub struct CastCustomSpreadResponsePositionsItem {
     /// The `card` field.
     pub card: DrawnCard,
-    /// Position-specific interpretation of the drawn card, explaining how this card meaning applies to this particular spread position.
+    /// The drawn card read in this position, by its orientation: the card named, the role of the position, then what the card means there. On a custom spread, the interpretation you supplied for the position.
     pub interpretation: String,
     /// Position name describing what this card reveals (e.g. Past, Present, Future, Challenge).
     pub name: String,
@@ -31304,7 +31304,7 @@ pub struct CastCelticCrossResponse {
     pub seed: Option<String>,
     /// Name of the tarot spread used (e.g. Three-Card, Celtic Cross, Career, Love).
     pub spread: String,
-    /// Narrative summary that connects the cards drawn across the spread positions into one cohesive reading.
+    /// The whole spread read together: how its key cards connect, the weight of Major Arcana, a leading suit and notable reversals, closing on where your own choices come in.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
 }
@@ -31314,7 +31314,7 @@ pub struct CastCelticCrossResponse {
 pub struct CastCelticCrossResponsePositionsItem {
     /// The `card` field.
     pub card: DrawnCard,
-    /// Position-specific interpretation of the drawn card, explaining how this card meaning applies to this particular spread position.
+    /// The drawn card read in this position, by its orientation: the card named, the role of the position, then what the card means there. On a custom spread, the interpretation you supplied for the position.
     pub interpretation: String,
     /// Position name describing what this card reveals (e.g. Past, Present, Future, Challenge).
     pub name: String,
@@ -31358,7 +31358,7 @@ pub struct CastCareerSpreadResponse {
     pub seed: Option<String>,
     /// Name of the tarot spread used (e.g. Three-Card, Celtic Cross, Career, Love).
     pub spread: String,
-    /// Narrative summary that connects the cards drawn across the spread positions into one cohesive reading.
+    /// The whole spread read together: how its key cards connect, the weight of Major Arcana, a leading suit and notable reversals, closing on where your own choices come in.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
 }
@@ -31368,7 +31368,7 @@ pub struct CastCareerSpreadResponse {
 pub struct CastCareerSpreadResponsePositionsItem {
     /// The `card` field.
     pub card: DrawnCard,
-    /// Position-specific interpretation of the drawn card, explaining how this card meaning applies to this particular spread position.
+    /// The drawn card read in this position, by its orientation: the card named, the role of the position, then what the card means there. On a custom spread, the interpretation you supplied for the position.
     pub interpretation: String,
     /// Position name describing what this card reveals (e.g. Past, Present, Future, Challenge).
     pub name: String,
@@ -31409,7 +31409,7 @@ pub struct DrawnCard {
     pub number: Option<f64>,
     /// Position index of this card in the draw sequence (1-based). Useful for mapping cards to spread positions.
     pub position: f64,
-    /// True if the card was drawn reversed (upside down). Reversed cards carry modified or blocked energy compared to upright position.
+    /// True if the card was drawn reversed (upside down). Each card has its own reversed meaning, read through the position it lands in.
     pub reversed: bool,
     /// Spiritual interpretation for the drawn orientation. Covers personal growth, inner wisdom, soul purpose, and metaphysical development.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -43859,9 +43859,9 @@ pub struct GetDailyCrystalResponse {
     pub chakras: Vec<String>,
     /// The date used for crystal selection (UTC).
     pub date: String,
-    /// Overview of the crystal covering primary healing purpose and benefits.
+    /// Overview of the crystal: what the stone is and its place in crystal lore.
     pub description: String,
-    /// URL-safe identifier. Call /crystals/{id} for full healing properties.
+    /// URL-safe identifier. Call /crystals/{id} for full meanings.
     pub id: String,
     /// URL to crystal photograph. Use for daily crystal card display and visual features.
     #[serde(rename = "imageUrl")]
@@ -43993,9 +43993,9 @@ pub struct GetRandomCrystalResponse {
     pub affirmation: String,
     /// Chakra energy centers this crystal resonates with.
     pub chakras: Vec<String>,
-    /// Overview of the crystal covering primary healing purpose and benefits.
+    /// Overview of the crystal: what the stone is and its place in crystal lore.
     pub description: String,
-    /// URL-safe identifier. Call /crystals/{id} for full healing properties.
+    /// URL-safe identifier. Call /crystals/{id} for full meanings.
     pub id: String,
     /// URL to crystal photograph for visual display.
     #[serde(rename = "imageUrl")]

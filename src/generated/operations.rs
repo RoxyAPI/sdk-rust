@@ -4733,7 +4733,7 @@ impl crate::Roxy {
 impl Tarot<'_> {
     /// Career spread, 7 cards - Career tarot reading API
     ///
-    /// Perform a comprehensive 7-card career tarot spread using SWOT analysis framework (Strengths, Weaknesses, Opportunities, Threats) for professional guidance, business decisions, and vocational clarity. This career-focused reading examines seven strategic business aspects: Current Situation (your present professional position and workplace energy), Strengths (your professional assets, talents, and competitive advantages), Weaknesses (areas needing development, skill gaps, or limiting beliefs), Opportunities (potential growth paths, new ventures, or doors opening), Threats (obstacles, competition, or external challenges), Advice (actionable guidance for navigating your career path), and Outcome (where your professional journey is heading if you follow the guidance). Perfect for career coaching platforms, professional development apps, business consulting tools, job search websites, entrepreneurship platforms, and executive coaching services. Use for career transitions, job offers evaluation, promotion decisions, starting a business, workplace conflicts, finding your calling, or strategic career planning. Combines traditional tarot wisdom with modern SWOT business analysis for practical professional insight. Ideal for employees, entrepreneurs, freelancers, career changers, and anyone seeking vocational direction.
+    /// Perform a comprehensive 7-card career tarot spread using SWOT analysis framework (Strengths, Weaknesses, Opportunities, Threats) for professional guidance, business decisions, and vocational clarity. This career-focused reading examines seven strategic business aspects: Current Situation (your present professional position and workplace energy), Strengths (your professional assets, talents, and competitive advantages), Weaknesses (areas needing development, skill gaps, or limiting beliefs), Opportunities (potential growth paths, new ventures, or doors opening), Threats (obstacles, competition, or external challenges), Advice (actionable guidance for navigating your career path), and Outcome (one direction your work could take). Perfect for career coaching platforms, professional development apps, business consulting tools, job search websites, entrepreneurship platforms, and executive coaching services. Use for career transitions, job offers evaluation, promotion decisions, starting a business, workplace conflicts, finding your calling, or strategic career planning. Each position reads its drawn card through its SWOT role, upright or reversed, and the summary weighs strengths against weaknesses and the situation against the outcome. Ideal for employees, entrepreneurs, freelancers, career changers, and anyone seeking vocational direction.
     ///
     /// `POST /tarot/spreads/career`
     pub async fn cast_career_spread(
@@ -4754,7 +4754,7 @@ impl Tarot<'_> {
     }
     /// Celtic Cross spread, 10 cards - Tarot spread API
     ///
-    /// Perform the legendary Celtic Cross spread, the most comprehensive and detailed tarot reading available, used by professional tarot readers worldwide for over a century. This 10-card layout reveals the complete picture of any situation through distinct positions: Present Situation (what is happening now), Challenge (obstacles crossing your path), Distant Past (root causes), Near Future (what is approaching in weeks ahead), Above (your conscious goal), Below (the underlying foundation), Advice (the approach to take), External Influences (environment and other people impact), Hopes and Fears (your desires and anxieties), and Final Outcome (where everything is headed). Perfect for life-changing decisions, complex relationship questions, career transitions, spiritual guidance, and deep self-discovery. Ideal for professional tarot apps, life coaching platforms, spiritual wellness websites, and divination tools requiring authoritative comprehensive readings. Each card position provides layered insight combining traditional tarot wisdom with modern psychological interpretation for actionable guidance.
+    /// Perform the legendary Celtic Cross spread, the most comprehensive and detailed tarot reading available, used by professional tarot readers worldwide for over a century. This 10-card layout reveals the complete picture of any situation through distinct positions: Present Situation (what is happening now), Challenge (obstacles crossing your path), Distant Past (root causes), Near Future (what may be approaching), Above (your conscious goal), Below (the underlying foundation), Advice (the approach to take), External Influences (environment and other people impact), Hopes and Fears (your desires and anxieties), and Final Outcome (where the pattern could culminate). Perfect for life-changing decisions, complex relationship questions, career transitions, spiritual guidance, and deep self-discovery. Ideal for professional tarot apps, life coaching platforms, spiritual wellness websites, and divination tools requiring authoritative comprehensive readings. Each position reads its drawn card in place, upright or reversed, and the summary reads the cross whole.
     ///
     /// `POST /tarot/spreads/celtic-cross`
     pub async fn cast_celtic_cross(
@@ -4796,7 +4796,7 @@ impl Tarot<'_> {
     }
     /// Love spread, 5 cards - Relationship tarot reading API
     ///
-    /// Perform a specialized 5-card relationship tarot spread analyzing romantic connections, emotional dynamics, and partnership potential. This love-focused reading examines five crucial relationship aspects: You (your current emotional state, needs, and what you bring to the relationship), Partner/Other (their emotional perspective, desires, and energy), Relationship Dynamic (the current energy and connection between you both), Challenge (obstacles needing attention, healing, or communication), and Outcome (where this romantic connection is naturally heading). Perfect for dating apps, relationship counseling platforms, matchmaking services, wellness apps, and romantic guidance tools. Provides deep insight into new relationships, existing partnerships, potential connections, breakup recovery, or self-love journeys. Ideal for understanding compatibility, resolving conflicts, strengthening bonds, or deciding whether to pursue or continue a relationship. Each position reveals emotional truths combining traditional tarot relationship wisdom with modern relationship psychology. Use for individual readings or couples readings to gain perspective on romantic situations from singleness to marriage.
+    /// Perform a specialized 5-card relationship tarot spread analyzing romantic connections, emotional dynamics, and partnership potential. This love-focused reading examines five crucial relationship aspects: You (your current emotional state, needs, and what you bring to the relationship), Partner/Other (the other side of the connection, a perspective to weigh), Relationship Dynamic (the current energy and connection between you both), Challenge (the pattern that needs attention or communication), and Outcome (one direction the connection could take). Perfect for dating apps, relationship counseling platforms, matchmaking services, wellness apps, and romantic guidance tools. Provides deep insight into new relationships, existing partnerships, potential connections, breakup recovery, or self-love journeys. Ideal for understanding compatibility, resolving conflicts, strengthening bonds, or deciding whether to pursue or continue a relationship. Each position reads its drawn card in place, upright or reversed, and the summary reads the five cards together. Use for individual readings or couples readings to gain perspective on romantic situations from singleness to marriage.
     ///
     /// `POST /tarot/spreads/love`
     pub async fn cast_love_spread(
@@ -4817,7 +4817,7 @@ impl Tarot<'_> {
     }
     /// Three card spread, past present future - Tarot spread API
     ///
-    /// Perform the classic three-card tarot spread revealing Past, Present, and Future. Past is what led to this situation, Present the current energy and circumstances, and Future the likely outcome if the current path continues. The most popular beginner-friendly spread, perfect for quick insights, daily guidance, or exploring specific questions. Each position includes a drawn card with reversal state, keywords, full meaning, and position-specific interpretation. Returns a summary connecting all three cards. Ideal for tarot reading apps, decision-making tools, and personal growth platforms. Optionally provide a seed for reproducible readings.
+    /// Perform the classic three-card tarot spread revealing Past, Present, and Future. Past is what led to this situation, Present the current energy and circumstances, and Future the likely outcome if the current path continues. The most popular beginner-friendly spread, perfect for quick insights, daily guidance, or exploring specific questions. Each position reads its drawn card in place, by its orientation, beside the full card meaning and keywords, and the summary reads the three cards together as one story. Ideal for tarot reading apps, decision-making tools, and personal growth platforms. Optionally provide a seed for reproducible readings.
     ///
     /// `POST /tarot/spreads/three-card`
     pub async fn cast_three_card(
@@ -5497,7 +5497,7 @@ impl crate::Roxy {
 impl Crystals<'_> {
     /// Birthstones by month - Birthstone lookup API
     ///
-    /// Get the traditional birthstone crystals for a given birth month. Returns summary data for each crystal. Use the /crystals/{id} detail endpoint for full healing properties. Based on GIA-authoritative birthstone assignments. Perfect for birthday gift recommendations, personalized crystal suggestions, and birthstone jewelry applications.
+    /// Get the traditional birthstone crystals for a given birth month. Returns summary data for each crystal. Use the /crystals/{id} detail endpoint for full meanings. Based on GIA-authoritative birthstone assignments. Perfect for birthday gift recommendations, personalized crystal suggestions, and birthstone jewelry applications.
     ///
     /// `GET /crystals/birthstone/{month}`
     pub async fn get_birthstones(
@@ -5515,9 +5515,9 @@ impl Crystals<'_> {
         };
         self.0.send(request).await
     }
-    /// Get crystal by id - Crystal healing properties API
+    /// Get crystal by id - Crystal meanings API
     ///
-    /// Get complete healing properties and metaphysical data for a specific crystal or gemstone. Returns spiritual, emotional, and physical healing interpretations along with chakra associations, zodiac connections, elemental properties, and crystal pairing recommendations. Authoritative interpretations covering all major healing crystals.
+    /// Get complete meanings and metaphysical data for a specific crystal or gemstone. Returns spiritual, emotional, and physical interpretations along with chakra associations, zodiac connections, elemental properties, and crystal pairing recommendations. Authoritative interpretations covering all major healing crystals.
     ///
     /// `GET /crystals/{id}`
     pub async fn get_crystal(
@@ -5535,7 +5535,7 @@ impl Crystals<'_> {
     }
     /// Crystal pairings - Crystal combination API
     ///
-    /// Get crystals that pair well with a given crystal for enhanced healing combinations. Returns the source crystal along with its recommended companion stones and their properties. Essential for crystal grid building, healing combination recommendations, and crystal shop cross-sell features.
+    /// Get crystals that pair well with a given crystal as complementary combinations. Returns the source crystal along with its recommended companion stones and their properties. Essential for crystal grid building, combination recommendations, and crystal shop cross-sell features.
     ///
     /// `GET /crystals/pairings/{id}`
     pub async fn get_crystal_pairings(
@@ -5555,7 +5555,7 @@ impl Crystals<'_> {
     }
     /// Crystals by chakra - Chakra healing stones API
     ///
-    /// Get healing crystals and gemstones that resonate with a specific chakra energy center. Returns summary data for each crystal. Use the /crystals/{id} detail endpoint for full healing properties. Supports all 7 primary chakras: Root, Sacral, Solar Plexus, Heart, Throat, Third Eye, and Crown. Essential for crystal grid building, chakra balancing, and energy healing applications.
+    /// Get healing crystals and gemstones that resonate with a specific chakra energy center. Returns summary data for each crystal. Use the /crystals/{id} detail endpoint for full meanings. Supports all 7 primary chakras: Root, Sacral, Solar Plexus, Heart, Throat, Third Eye, and Crown. Essential for crystal grid building, chakra balancing, and energy healing applications.
     ///
     /// `GET /crystals/chakra/{chakra}`
     pub async fn get_crystals_by_chakra(
@@ -5585,7 +5585,7 @@ impl Crystals<'_> {
     }
     /// Crystals by element - Elemental crystal lookup API
     ///
-    /// Get healing crystals and gemstones associated with a specific natural element. Returns summary data for each crystal. Use the /crystals/{id} detail endpoint for full healing properties. Supports five elements: Earth, Water, Fire, Air, and Storm. Essential for elemental crystal selection, nature-based healing, and element-themed crystal grid applications.
+    /// Get healing crystals and gemstones associated with a specific natural element. Returns summary data for each crystal. Use the /crystals/{id} detail endpoint for full meanings. Supports five elements: Earth, Water, Fire, Air, and Storm. Essential for elemental crystal selection, nature-based healing, and element-themed crystal grid applications.
     ///
     /// `GET /crystals/element/{element}`
     pub async fn get_crystals_by_element(
@@ -5615,7 +5615,7 @@ impl Crystals<'_> {
     }
     /// Crystals by zodiac sign - Zodiac birthstone API
     ///
-    /// Get healing crystals and gemstones associated with a specific zodiac sign. Returns summary data for each crystal. Use the /crystals/{id} detail endpoint for full healing properties. Supports all 12 zodiac signs from Aries through Pisces. Perfect for personalized crystal recommendations based on astrological birth chart data.
+    /// Get healing crystals and gemstones associated with a specific zodiac sign. Returns summary data for each crystal. Use the /crystals/{id} detail endpoint for full meanings. Supports all 12 zodiac signs from Aries through Pisces. Perfect for personalized crystal recommendations based on astrological birth chart data.
     ///
     /// `GET /crystals/zodiac/{sign}`
     pub async fn get_crystals_by_zodiac(
@@ -5645,7 +5645,7 @@ impl Crystals<'_> {
     }
     /// Daily crystal - Crystal of the day API
     ///
-    /// Get the crystal of the day as a discovery teaser. Returns a deterministic crystal based on the current date (or a provided seed date), ensuring all users see the same crystal for any given day. Use the /crystals/{id} detail endpoint for complete spiritual, emotional, and physical healing properties. Perfect for daily guidance features, push notifications, wellness app widgets, and crystal journal integrations.
+    /// Get the crystal of the day as a discovery teaser. Returns a deterministic crystal based on the current date (or a provided seed date), ensuring all users see the same crystal for any given day. Use the /crystals/{id} detail endpoint for complete spiritual, emotional, and physical meanings. Perfect for daily guidance features, push notifications, wellness app widgets, and crystal journal integrations.
     ///
     /// `POST /crystals/daily`
     pub async fn get_daily_crystal(
@@ -5664,7 +5664,7 @@ impl Crystals<'_> {
     }
     /// Random crystal - Crystal discovery API
     ///
-    /// Get a randomly selected healing crystal as a discovery teaser. Returns a different crystal on each request (non-deterministic). Use the /crystals/{id} detail endpoint for complete spiritual, emotional, and physical healing properties. Perfect for crystal discovery features, surprise crystal picks, crystal roulette games, and exploration widgets. For a deterministic daily crystal that is the same for all users on a given date, use the /daily endpoint instead.
+    /// Get a randomly selected healing crystal as a discovery teaser. Returns a different crystal on each request (non-deterministic). Use the /crystals/{id} detail endpoint for complete spiritual, emotional, and physical meanings. Perfect for crystal discovery features, surprise crystal picks, crystal roulette games, and exploration widgets. For a deterministic daily crystal that is the same for all users on a given date, use the /daily endpoint instead.
     ///
     /// `GET /crystals/random`
     pub async fn get_random_crystal(
@@ -5715,7 +5715,7 @@ impl Crystals<'_> {
     }
     /// List all crystals - Crystal healing database API
     ///
-    /// Retrieve healing crystals and gemstones with pagination. Supports optional filtering by chakra, zodiac sign, element, color, or planet. Returns minimal summary fields per crystal. Use the detail endpoint for full healing properties. Perfect for building crystal explorer apps, healing stone guides, and personalized crystal recommendation engines.
+    /// Retrieve healing crystals and gemstones with pagination. Supports optional filtering by chakra, zodiac sign, element, color, or planet. Returns minimal summary fields per crystal. Use the detail endpoint for full meanings. Perfect for building crystal explorer apps, healing stone guides, and personalized crystal recommendation engines.
     ///
     /// `GET /crystals`
     pub async fn list_crystals(
@@ -5767,7 +5767,7 @@ impl Crystals<'_> {
     }
     /// Search crystals - Crystal search API
     ///
-    /// Search for healing crystals by keyword or name. Matches against crystal names, healing keywords, descriptions, and spiritual/emotional/physical meaning fields. Returns summary data for each crystal. Use the /crystals/{id} detail endpoint for full healing properties. Useful for building crystal search bars, keyword-based recommendation features, and healing property lookups.
+    /// Search for healing crystals by keyword or name. Matches against crystal names, theme keywords, descriptions, and spiritual/emotional/physical meaning fields. Returns summary data for each crystal. Use the /crystals/{id} detail endpoint for full meanings. Useful for building crystal search bars, keyword-based recommendation features, and crystal meaning lookups.
     ///
     /// `GET /crystals/search`
     pub async fn search_crystals(
