@@ -334,10 +334,13 @@ pub struct UpagrahaResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct UpagrahaResponseTimeBasedItem {
-    /// Degree position within the occupied rashi (0 to 30).
+    /// Degree within the rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
+    /// Degree position within the occupied rashi (0 to 30). Same value as degreeInRashi.
     #[serde(rename = "degreeInSign")]
     pub degree_in_sign: f64,
-    /// Sidereal longitude in degrees (0 to 360). Used for house placement and aspect analysis.
+    /// Sidereal longitude in degrees (0 to 360), in the frame reported by `frame`. Used for house placement and aspect analysis.
     pub longitude: f64,
     /// Nakshatra (lunar mansion) the upagraha occupies. One of 27 Vedic nakshatras.
     pub nakshatra: String,
@@ -356,10 +359,13 @@ pub struct UpagrahaResponseTimeBasedItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct UpagrahaResponseSunBasedItem {
-    /// Degree position within the occupied rashi (0 to 30).
+    /// Degree within the rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
+    /// Degree position within the occupied rashi (0 to 30). Same value as degreeInRashi.
     #[serde(rename = "degreeInSign")]
     pub degree_in_sign: f64,
-    /// Sidereal longitude in degrees (0 to 360). Used for house placement and aspect analysis.
+    /// Sidereal longitude in degrees (0 to 360), in the frame reported by `frame`. Used for house placement and aspect analysis.
     pub longitude: f64,
     /// Nakshatra (lunar mansion) the upagraha occupies. One of 27 Vedic nakshatras.
     pub nakshatra: String,
@@ -441,13 +447,13 @@ pub struct TransitsResponse {
     /// Transit-to-natal aspects with a written reading each (only included when natalChart is provided in the request). Aspects under 15 percent strength are left out of the list, not out of the readings.
     #[serde(rename = "transitAspects", skip_serializing_if = "Option::is_none")]
     pub transit_aspects: Option<Vec<TransitsResponseTransitAspectsItem>>,
-    /// Date of the transit calculation (YYYY-MM-DD).
+    /// Date of the transit calculation, on the clock of the request timezone (YYYY-MM-DD).
     #[serde(rename = "transitDate")]
     pub transit_date: String,
     /// Current positions of all 14 celestial bodies (10 classical planets, lunar nodes, Chiron, Black Moon Lilith) in the tropical zodiac. Use for daily transit tracking, horoscope generation, and aspect monitoring.
     #[serde(rename = "transitPlanets")]
     pub transit_planets: Vec<TransitsResponseTransitPlanetsItem>,
-    /// Time of the transit calculation (HH:MM:SS, 24-hour).
+    /// Time of the transit calculation, on the clock of the request timezone (HH:MM:SS, 24-hour).
     #[serde(rename = "transitTime")]
     pub transit_time: String,
 }
@@ -1208,7 +1214,7 @@ pub struct SearchDreamSymbolsResponse {
     pub limit: f64,
     /// Number of symbols skipped. Use with limit for pagination.
     pub offset: f64,
-    /// Dream symbols for the current page, in alphabetical order by name. With q, symbols whose name starts with the query come first, then names containing it, then symbols whose meaning mentions it, each group alphabetical. Use /symbols/{id} to get full interpretation.
+    /// Dream symbols for the current page, in alphabetical order by name. With q, the best matches come first: a name equal to the query, then names starting with it, then names containing its words, then symbols whose meaning mentions them, ties alphabetical. Typos and run-together words are forgiven. Use /symbols/{id} to get full interpretation.
     pub symbols: Vec<BasicDreamSymbol>,
     /// Total number of dream symbols matching your search or filter criteria.
     pub total: f64,
@@ -1266,7 +1272,7 @@ pub struct SearchCrystalsParams {
     /// Number of items to skip for pagination. Default 0.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<i64>,
-    /// Search query (2-50 characters). Matches against crystal names, keywords, descriptions, and meaning fields. Case-insensitive partial matching.
+    /// Search query (2-50 characters). Matches words and word beginnings in crystal names, keywords, descriptions, and meaning fields, case and accent insensitive, with typos forgiven. Name matches rank first.
     pub q: String,
 }
 string_enum! {
@@ -1968,7 +1974,7 @@ pub struct PlanetaryPositionsResponse {
         PlanetaryPositionsResponseAdditionalProperty,
     >,
 }
-/// Everything computed for one graha: its rashi and sidereal longitude, the nakshatra and pada it falls in, its Whole Sign house from the Lagna, retrogression, combustion where the question applies, and the Baladi avastha. Lagna carries the same shape as a planet.
+/// Everything computed for one graha: its rashi, degree in rashi and sidereal longitude, the nakshatra and pada it falls in, its Whole Sign house from the Lagna, retrogression, combustion where the question applies, and the Baladi avastha. Lagna carries the same shape as a planet.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct PlanetaryPositionsResponseAdditionalProperty {
@@ -1978,6 +1984,9 @@ pub struct PlanetaryPositionsResponseAdditionalProperty {
     /// Angular distance from the Sun in degrees (0-180). Smaller values indicate closer proximity. Null for Sun, Rahu, Ketu, and Lagna. Useful for gauging combustion severity and planetary strength analysis.
     #[serde(rename = "combustionDistance", skip_serializing_if = "Option::is_none")]
     pub combustion_distance: Option<f64>,
+    /// Degree within the rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Vedic planet (graha) name. One of the Navagraha: Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu, or Lagna (Ascendant).
     pub graha: String,
     /// House number (1-12) the planet occupies using Whole Sign house system. House 1 is the Lagna (Ascendant) sign. Essential for bhava analysis and house-level predictions.
@@ -1991,7 +2000,7 @@ pub struct PlanetaryPositionsResponseAdditionalProperty {
     /// Ecliptic latitude in degrees, the angular distance north (positive) or south (negative) of the ecliptic. Used in planetary war (graha yuddha) winner resolution and latitude-sensitive analysis. Omitted for the Lagna (Ascendant).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub latitude: Option<f64>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa. Precise planetary position for chart calculations.
+    /// Sidereal longitude in degrees (0-360), in the frame selected by the ayanamsa request field (Lahiri when omitted). Precise planetary position for chart calculations.
     pub longitude: f64,
     /// Nakshatra (lunar mansion) data with optional interpretive details from Vedic tradition.
     pub nakshatra: PlanetaryPositionsResponseAdditionalPropertyNakshatra,
@@ -2457,10 +2466,13 @@ pub struct NavamsaResponseChartMeta {
         NavamsaResponseChartMetaAdditionalProperty,
     >,
 }
-/// One graha as the D9 chart places it: its Navamsa rashi and house, with the D1 longitude and nakshatra carried over so the two charts can be read side by side.
+/// One graha as the D9 chart places it: its Navamsa rashi, degree and house, with the D1 longitude and nakshatra carried over so the two charts can be read side by side.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct NavamsaResponseChartMetaAdditionalProperty {
+    /// Degrees advanced into the Navamsa sign, 0 to 30. This is the figure a D9 chart displays beside the sign: the D1 degree within its rashi multiplied by nine.
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) name. One of 9 Navagraha (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu) or Lagna (Ascendant). In Navamsa, Venus and Jupiter placements are especially significant for marriage and spiritual growth.
     pub graha: String,
     /// Bhava (house) number 1-12 in the Navamsa chart, counted whole-sign from the D9 Lagna. This is the Navamsa-specific house and differs from the D1 birth-chart house.
@@ -2469,7 +2481,7 @@ pub struct NavamsaResponseChartMetaAdditionalProperty {
     /// True if the planet is in retrograde motion (appears to move backward through the zodiac). Retrograde planets carry intensified or internalized significations in Vedic interpretation.
     #[serde(rename = "isRetrograde")]
     pub is_retrograde: bool,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa. Same as D1 birth chart longitude, preserved for cross-chart reference and aspect analysis.
+    /// D1 sidereal longitude in degrees (0-360), in the frame reported by `frame`. Carried over from the birth chart for cross-chart reference; it is not a position in the D9 sign, which is `degreeInRashi`.
     pub longitude: f64,
     /// Nakshatra (lunar mansion) data for this planet. Nakshatras are the 27-fold division of the zodiac central to Vedic timing and compatibility systems.
     pub nakshatra: NavamsaResponseChartMetaAdditionalPropertyNakshatra,
@@ -2516,6 +2528,9 @@ pub struct NavamsaResponseChartAries {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct NavamsaResponseChartAriesSignsItem {
+    /// Degrees advanced into this Navamsa sign, 0 to 30. The figure a D9 chart displays beside the sign.
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this navamsa sign.
     pub graha: String,
     /// Bhava (house) number 1-12 in the Navamsa chart, counted whole-sign from the D9 Lagna.
@@ -2524,7 +2539,7 @@ pub struct NavamsaResponseChartAriesSignsItem {
     /// True if the planet is in retrograde motion.
     #[serde(rename = "isRetrograde")]
     pub is_retrograde: bool,
-    /// Original sidereal longitude in degrees (0-360), same as the D1 birth chart. Preserved for cross-chart reference.
+    /// D1 sidereal longitude in degrees (0-360), carried over from the birth chart for cross-chart reference.
     pub longitude: f64,
     /// Nakshatra (lunar mansion) data for this planet, carried over from the D1 chart.
     pub nakshatra: NavamsaResponseChartAriesSignsItemNakshatra,
@@ -6936,9 +6951,9 @@ pub struct KPSublordChangesResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPSublordChangesResponseChangesItem {
-    /// Date of the sublord boundary crossing (YYYY-MM-DD). Adjusted to requested timezone.
+    /// Date of the sublord boundary crossing (YYYY-MM-DD), local time in the request timezone (UTC when timezone is omitted).
     pub date: String,
-    /// Full datetime of the KP sublord change. Adjusted to requested timezone for prashna kundali timing.
+    /// Full datetime of the KP sublord change (YYYY-MM-DDTHH:MM:SS, no offset suffix), local time in the request timezone (UTC when timezone is omitted).
     pub datetime: String,
     /// Previous KP number (1-249) in the Vimshottari-based zodiac subdivision the planet occupied.
     #[serde(rename = "fromKp")]
@@ -6949,7 +6964,7 @@ pub struct KPSublordChangesResponseChangesItem {
     /// KP sublord planet before transition. The sublord determines whether an event signified by the star lord will manifest.
     #[serde(rename = "fromSublord")]
     pub from_sublord: String,
-    /// Sublord transition time (HH:MM, 24-hour): the instant is found to the second and shown rounded to the nearest minute. Adjusted to requested timezone.
+    /// Sublord transition time (HH:MM, 24-hour), local time in the request timezone (UTC when timezone is omitted): the instant is found to the second and shown rounded to the nearest minute.
     pub time: String,
     /// New KP number (1-249) the planet enters. Each number maps to a unique star lord and sublord combination.
     #[serde(rename = "toKp")]
@@ -7025,7 +7040,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPRulingPlanetsResponse {
-    /// Calculation datetime (ISO 8601)
+    /// The instant the ruling planets were read, in UTC (ISO 8601 with a Z suffix). The request datetime is local time in the request timezone, so 10:30 sent with timezone 5.5 comes back as 05:00Z; with datetime omitted it is the moment of computation.
     pub datetime: String,
     /// Lord of the weekday (Sun=Sunday through Saturn=Saturday)
     #[serde(rename = "dayLord")]
@@ -7073,7 +7088,7 @@ pub struct KPRulingPlanetsResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPRulingPlanetsResponseSignificatorsItem {
-    /// Planet abbreviation.
+    /// Ruling planet name.
     pub planet: String,
     /// Houses this planet signifies, ordered by KP 4-level strength: L1 (planet in star of occupant, strongest), L2 (planet occupies), L3 (planet in star of owner), L4 (planet owns). First element is the strongest signification, not the occupied house.
     pub signifies: Vec<f64>,
@@ -7108,7 +7123,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPRulingPlanetsIntervalResponse {
-    /// End of the KP ruling planets interval range (ISO 8601).
+    /// End of the KP ruling planets interval range, echoed exactly as sent. Read as local time in the request timezone, as the request field is.
     #[serde(rename = "endDatetime")]
     pub end_datetime: String,
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
@@ -7123,7 +7138,7 @@ pub struct KPRulingPlanetsIntervalResponse {
     pub intervals: Vec<KPRulingPlanetsIntervalResponseIntervalsItem>,
     /// Observer location coordinates used for erecting the Placidus prashna chart at each interval.
     pub location: KPRulingPlanetsIntervalResponseLocation,
-    /// Start of the KP ruling planets interval range (ISO 8601).
+    /// Start of the KP ruling planets interval range, echoed exactly as sent. Read as local time in the request timezone, as the request field is.
     #[serde(rename = "startDatetime")]
     pub start_datetime: String,
     /// Total number of intervals returned
@@ -7145,9 +7160,9 @@ pub struct KPRulingPlanetsIntervalResponseLocation {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPRulingPlanetsIntervalResponseIntervalsItem {
-    /// UTC date for this interval (YYYY-MM-DD).
+    /// Date for this interval (YYYY-MM-DD), local time in the request timezone.
     pub date: String,
-    /// Full ISO 8601 timestamp for this interval.
+    /// Full datetime for this interval (YYYY-MM-DDTHH:MM:SS, no offset suffix), local time in the request timezone.
     pub datetime: String,
     /// Ruling planet of the weekday based on Hindu sunrise Vara. Changes at local sunrise, not midnight.
     #[serde(rename = "dayLord")]
@@ -7195,7 +7210,7 @@ pub struct KPRulingPlanetsIntervalResponseIntervalsItem {
     pub significators: Vec<
         KPRulingPlanetsIntervalResponseIntervalsItemSignificatorsItem,
     >,
-    /// UTC time for this interval (HH:MM, 24-hour).
+    /// Time for this interval (HH:MM, 24-hour), local time in the request timezone.
     pub time: String,
 }
 /// One entry of `significators`.
@@ -7312,17 +7327,17 @@ pub struct KPRasiChangesResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPRasiChangesResponseChangesItem {
-    /// Date of the rasi ingress event (YYYY-MM-DD). Adjusted to requested timezone for local panchang use.
+    /// Date of the rasi ingress event (YYYY-MM-DD), local time in the request timezone (UTC when timezone is omitted).
     pub date: String,
-    /// Full rasi parivartan datetime. Adjusted to requested timezone for transit calendar integration.
+    /// Full rasi parivartan datetime (YYYY-MM-DDTHH:MM:SS, no offset suffix), local time in the request timezone (UTC when timezone is omitted).
     pub datetime: String,
-    /// Zodiac sign (rashi) the planet is leaving. One of 12 sidereal signs using KP ayanamsa.
+    /// Zodiac sign (rashi) the planet is leaving. One of 12 sidereal signs in the requested ayanamsa.
     #[serde(rename = "fromSign")]
     pub from_sign: String,
     /// Rashi lord (planetary ruler) of the departing sign. Determines the Vimshottari dasha connection.
     #[serde(rename = "fromSignLord")]
     pub from_sign_lord: String,
-    /// Ingress time (HH:MM, 24-hour): the instant is found to the second and shown rounded to the nearest minute. Adjusted to requested timezone.
+    /// Ingress time (HH:MM, 24-hour), local time in the request timezone (UTC when timezone is omitted): the instant is found to the second and shown rounded to the nearest minute.
     pub time: String,
     /// New zodiac sign entered by the planet. Marks the beginning of a new transit phase in Vedic gochar analysis.
     #[serde(rename = "toSign")]
@@ -7395,8 +7410,10 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPPlanetsResponse {
-    /// Applied ayanamsa value in degrees
+    /// Degrees subtracted from every tropical longitude in this response, the same value as frame.ayanamsaDegrees.
     pub ayanamsa: f64,
+    /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: KPPlanetsResponseFrame,
     /// The `planets` field.
     pub planets: Vec<KPPlanetsResponsePlanetsItem>,
 }
@@ -7404,10 +7421,12 @@ pub struct KPPlanetsResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPPlanetsResponsePlanetsItem {
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// KP horary number (1-249)
     #[serde(rename = "kpNumber")]
     pub kp_number: f64,
-    /// KP sidereal longitude in degrees (0-360). Used to determine Placidus house placement and KP subdivision (sign, star, sub).
+    /// Sidereal longitude in degrees (0-360), in the ayanamsa reported by frame. Sets the KP subdivision (sign, star, sub) of the planet.
     pub longitude: f64,
     /// Nakshatra (lunar mansion) this planet occupies. One of 27 nakshatras, each spanning 13 degrees 20 minutes.
     pub nakshatra: String,
@@ -7423,12 +7442,12 @@ pub struct KPPlanetsResponsePlanetsItem {
     pub planet: String,
     /// Whether planet is in retrograde motion
     pub retrograde: bool,
-    /// Zodiac sign (rashi) this planet occupies in the sidereal zodiac.
+    /// Zodiac sign (rashi) this planet occupies in the sidereal zodiac, read from longitude.
     pub sign: String,
     /// Rashi lord (sign ruler). First level of the KP significator hierarchy. Its house ownership determines L4 significations.
     #[serde(rename = "signLord")]
     pub sign_lord: String,
-    /// Star-lord (same as nakshatra lord in KP system)
+    /// Star lord, the KP name for the nakshatra lord: always the same value as nakshatraLord.
     #[serde(rename = "starLord")]
     pub star_lord: String,
     /// Sub-lord based on 249-level KP subdivision
@@ -7437,6 +7456,16 @@ pub struct KPPlanetsResponsePlanetsItem {
     /// Sub-sub lord (SSL) based on 2241-level KP subdivision. Third level of Vimshottari dasha proportions.
     #[serde(rename = "subSubLord")]
     pub sub_sub_lord: String,
+}
+/// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct KPPlanetsResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
 }
 /// Request body of `getKpPlanets`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -7494,20 +7523,22 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPPlanetsIntervalResponse {
-    /// Ayanamsa system used for this calculation. "kp-newcomb" = KP-Newcomb (dynamic), "kp-old" = Krishnamurti original (constant rate), "lahiri" = Lahiri/Chitrapaksha.
+    /// Ayanamsa system used for this calculation, echoing the ayanamsa request field: "kp-newcomb", "kp-old", "lahiri" or "raman". The same value as frame.ayanamsa.
     pub ayanamsa: String,
-    /// Ayanamsa value in degrees used for sidereal conversion. Verify this against your reference source to confirm correct ayanamsa is applied.
+    /// Ayanamsa value in degrees at startDatetime, the same value as frame.ayanamsaDegrees. Verify this against your reference source to confirm correct ayanamsa is applied.
     #[serde(rename = "ayanamsaValue")]
     pub ayanamsa_value: f64,
-    /// End of the KP ephemeris interval range (ISO 8601).
+    /// End of the KP ephemeris interval range, echoed exactly as sent. Read as local time in the request timezone, as the request field is.
     #[serde(rename = "endDatetime")]
     pub end_datetime: String,
+    /// The sidereal frame every longitude in this response was computed in, so a cached or forwarded payload is self describing. ayanamsaDegrees is read at startDatetime; each interval resolves the same named frame at its own instant, which moves by about 50 arcseconds a year.
+    pub frame: KPPlanetsIntervalResponseFrame,
     /// Time gap between consecutive planetary snapshots in minutes. Determines the granularity of the KP transit table.
     #[serde(rename = "intervalMinutes")]
     pub interval_minutes: f64,
     /// Array of planetary snapshots at each time interval
     pub intervals: Vec<KPPlanetsIntervalResponseIntervalsItem>,
-    /// Start of the KP ephemeris interval range (ISO 8601).
+    /// Start of the KP ephemeris interval range, echoed exactly as sent. Read as local time in the request timezone, as the request field is.
     #[serde(rename = "startDatetime")]
     pub start_datetime: String,
     /// Total number of time points calculated (inclusive of both start and end).
@@ -7518,13 +7549,13 @@ pub struct KPPlanetsIntervalResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPPlanetsIntervalResponseIntervalsItem {
-    /// Date for this data point (YYYY-MM-DD). Adjusted to requested timezone.
+    /// Date for this data point (YYYY-MM-DD), local time in the request timezone.
     pub date: String,
-    /// Full datetime for this data point. Adjusted to requested timezone.
+    /// Full datetime for this data point (YYYY-MM-DDTHH:MM:SS, no offset suffix), local time in the request timezone.
     pub datetime: String,
     /// Planet positions keyed by planet name (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu)
     pub planets: KPPlanetsIntervalResponseIntervalsItemPlanets,
-    /// Time for this data point (HH:MM). Adjusted to requested timezone.
+    /// Time for this data point (HH:MM, 24-hour), local time in the request timezone.
     pub time: String,
 }
 /// Planet positions keyed by planet name (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu)
@@ -7551,7 +7582,7 @@ pub struct KPPlanetsIntervalResponseIntervalsItemPlanetsAdditionalProperty {
     /// KP number (1-249) identifying the exact Vimshottari subdivision. Each number maps to a unique star lord and sublord combination.
     #[serde(rename = "kpNumber")]
     pub kp_number: f64,
-    /// Sidereal longitude in degrees (0-360) using KP ayanamsa. The primary coordinate for all KP sublord lookups.
+    /// Sidereal longitude in degrees (0-360), in the ayanamsa reported by frame. The primary coordinate for all KP sublord lookups.
     pub longitude: f64,
     /// Nakshatra (lunar mansion) the planet occupies. One of 27 Vedic nakshatras spanning 13 degrees 20 minutes each.
     pub nakshatra: String,
@@ -7568,6 +7599,16 @@ pub struct KPPlanetsIntervalResponseIntervalsItemPlanetsAdditionalProperty {
     pub sub_sublord: String,
     /// KP sublord within the 249-part zodiac division. The deciding factor in KP predictions. An event manifests only if the sublord signifies the relevant house.
     pub sublord: String,
+}
+/// The sidereal frame every longitude in this response was computed in, so a cached or forwarded payload is self describing. ayanamsaDegrees is read at startDatetime; each interval resolves the same named frame at its own instant, which moves by about 50 arcseconds a year.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct KPPlanetsIntervalResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
 }
 /// Request body of `getKpPlanetsInterval`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -7628,7 +7669,7 @@ string_enum! {
 pub struct KPHoraryResponse {
     /// The Ascendant the horary number produced. This is the ONLY part of the chart that comes from the number; everything else comes from the sky at the moment of the question.
     pub ascendant: KPHoraryResponseAscendant,
-    /// Degrees subtracted from every tropical longitude to produce this chart. Compare it against your reference software before treating a placement difference as a disagreement.
+    /// Degrees subtracted from every tropical longitude to produce this chart, the same value as frame.ayanamsaDegrees. Compare it against your reference software before treating a placement difference as a disagreement.
     #[serde(rename = "ayanamsaDegrees")]
     pub ayanamsa_degrees: f64,
     /// Sidereal frame used, echoed back.
@@ -7638,6 +7679,8 @@ pub struct KPHoraryResponse {
     pub cusps: Vec<KPHoraryResponseCuspsItem>,
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     pub focus: KPHoraryResponseFocus,
+    /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: KPHoraryResponseFrame,
     /// The number that was asked for, echoed so a stored chart is self describing.
     #[serde(rename = "horaryNumber")]
     pub horary_number: i64,
@@ -7748,6 +7791,8 @@ pub struct KPHoraryResponseRulingPlanets {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPHoraryResponsePlanetsItem {
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// Placidus house the graha occupies in this horary chart, counted against the cusps above rather than by whole sign.
     pub house: i64,
     /// Retrograde motion flag.
@@ -7756,7 +7801,7 @@ pub struct KPHoraryResponsePlanetsItem {
     /// KP horary number 1 to 249 of the sub division holding this point. Matches the standard published KP table.
     #[serde(rename = "kpNumber")]
     pub kp_number: i64,
-    /// Sidereal longitude at the moment of the question.
+    /// Sidereal longitude at the moment of the question, in the ayanamsa reported by frame.
     pub longitude: f64,
     /// Graha name.
     pub planet: String,
@@ -7782,6 +7827,16 @@ pub struct KPHoraryResponseHouseThemes {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, Vec<String>>,
 }
+/// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct KPHoraryResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
+}
 string_enum! {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     KPHoraryResponseFocus {
@@ -7793,12 +7848,14 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPHoraryResponseCuspsItem {
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// House (bhava) number 1 to 12.
     pub house: i64,
     /// KP horary number 1 to 249 of the sub division holding this point. Matches the standard published KP table.
     #[serde(rename = "kpNumber")]
     pub kp_number: i64,
-    /// Sidereal longitude of the cusp.
+    /// Sidereal longitude of the cusp, in the ayanamsa reported by frame.
     pub longitude: f64,
     /// Zodiac sign (rashi) of this point.
     pub sign: String,
@@ -7815,13 +7872,13 @@ pub struct KPHoraryResponseCuspsItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPHoraryResponseAscendant {
-    /// Degrees into the sign, 0 to 30, which is what a chart displays.
+    /// Degree within the zodiac sign (0-29.999).
     #[serde(rename = "degreeInSign")]
     pub degree_in_sign: f64,
     /// KP horary number 1 to 249 of the sub division holding this point. Matches the standard published KP table.
     #[serde(rename = "kpNumber")]
     pub kp_number: i64,
-    /// Sidereal longitude of the horary Ascendant, taken as the MIDPOINT of the sub division the number names.
+    /// Sidereal longitude of the horary Ascendant in the ayanamsa reported by frame, taken as the MIDPOINT of the sub division the number names.
     pub longitude: f64,
     /// Zodiac sign (rashi) of this point.
     pub sign: String,
@@ -7902,7 +7959,7 @@ pub struct KPDailyFinanceResponse {
     /// Ayanamsa system for sidereal conversion. "kp-newcomb" uses the KP-Newcomb dynamic formula, the most common choice for KP astrology. "kp-old" uses the Krishnamurti original table from KP Reader-1 with constant precession rate. "lahiri" uses Lahiri/Chitrapaksha ayanamsa, matching most traditional Vedic software. "raman" uses the B.V. Raman ayanamsa from Hindu Predictive Astrology, a recognised traditional school that sits about 1.45 degrees below Lahiri. Defaults to "kp-newcomb".
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ayanamsa: Option<KPDailyFinanceResponseAyanamsa>,
-    /// Degrees subtracted from the tropical longitudes, resolved at the birth date. One frame for the whole reading: cusps, significators, Vimshottari balance, ruling planets and Moon windows alike.
+    /// Degrees subtracted from the tropical longitudes, resolved at the birth date. One frame for the whole reading: cusps, significators, Vimshottari balance, ruling planets and Moon windows alike. The same value as frame.ayanamsaDegrees.
     #[serde(rename = "ayanamsaDegrees")]
     pub ayanamsa_degrees: f64,
     /// The score as one of five bands, each entered at its edge: "strong" from 70, "favourable" from 55, "mixed" from 45, "caution" from 30, "unfavourable" below 30. "mixed" is the ordinary day. Canonical English machine values.
@@ -7912,6 +7969,8 @@ pub struct KPDailyFinanceResponse {
     pub best_window: Option<KPDailyFinanceResponseBestWindow>,
     /// The civil date read.
     pub date: String,
+    /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: KPDailyFinanceResponseFrame,
     /// The `houses` field.
     pub houses: KPDailyFinanceResponseHouses,
     /// The `layers` field.
@@ -8233,6 +8292,16 @@ pub struct KPDailyFinanceResponseHouses {
     /// The loss houses this reading used, the request override or the convention.
     pub loss: Vec<f64>,
 }
+/// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct KPDailyFinanceResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
+}
 /// The favourable Moon window of the day, the longest when several qualify, or null when the day has none. The one stretch the method backs outright.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -8367,12 +8436,14 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPCuspsResponse {
-    /// Applied ayanamsa value in degrees
+    /// Degrees subtracted from every tropical longitude in this response, the same value as frame.ayanamsaDegrees.
     pub ayanamsa: f64,
     /// The `cusps` field.
     pub cusps: Vec<KPCuspsResponseCuspsItem>,
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     pub focus: KPCuspsResponseFocus,
+    /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: KPCuspsResponseFrame,
     /// House system used for calculations
     #[serde(rename = "houseSystem")]
     pub house_system: String,
@@ -8388,6 +8459,16 @@ pub struct KPCuspsResponseHouseThemes {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, Vec<String>>,
 }
+/// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct KPCuspsResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
+}
 string_enum! {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     KPCuspsResponseFocus {
@@ -8399,12 +8480,14 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPCuspsResponseCuspsItem {
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// House number (1-12)
     pub house: f64,
     /// KP horary number (1-249)
     #[serde(rename = "kpNumber")]
     pub kp_number: f64,
-    /// Cusp longitude in degrees (0-360)
+    /// Sidereal cusp longitude in degrees (0-360), in the ayanamsa reported by frame.
     pub longitude: f64,
     /// Nakshatra (lunar mansion) at this cusp degree. The cusp nakshatra lord and sublord together determine the houses complete significator chain.
     pub nakshatra: String,
@@ -8413,12 +8496,12 @@ pub struct KPCuspsResponseCuspsItem {
     pub nakshatra_lord: String,
     /// Nakshatra pada/quarter (1-4)
     pub pada: f64,
-    /// Zodiac sign of the cusp
+    /// Zodiac sign of the cusp, read from longitude.
     pub sign: String,
     /// Rashi lord (sign ruler) of this cusp. In KP, the cusp sign lord is a significator for this house.
     #[serde(rename = "signLord")]
     pub sign_lord: String,
-    /// Star-lord (nakshatra lord)
+    /// Star lord, the KP name for the nakshatra lord: always the same value as nakshatraLord.
     #[serde(rename = "starLord")]
     pub star_lord: String,
     /// Sub-lord based on KP 249-level subdivision
@@ -8480,6 +8563,8 @@ pub struct KPChartResponse {
     pub cusps: Vec<KPChartResponseCuspsItem>,
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     pub focus: KPChartResponseFocus,
+    /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: KPChartResponseFrame,
     /// Significations of each of the twelve bhavas (houses), keyed by house number 1 to 12, as short keywords. Bhava 1 is the Lagna (self, body, vitality), 2 wealth and speech, 4 home and mother, 7 marriage and partnership, 10 career and status, 11 gains. Use it to label the house numbers returned elsewhere in the response: a Vimshottari dasha period signifying houses 2, 7 and 8, or a KP significator carrying houses 11 and 6, becomes readable text without a separate lookup call. Returned once per response rather than repeated per period, and localized by the lang query parameter alongside every other interpretation field.
     #[serde(rename = "houseThemes")]
     pub house_themes: KPChartResponseHouseThemes,
@@ -8550,12 +8635,14 @@ pub struct KPChartResponseSignificatorsHouseWiseItemSignificatorsItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPChartResponsePlanetsItem {
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// House number (1-12) based on Placidus cusps.
     pub house: f64,
     /// KP number (1-249).
     #[serde(rename = "kpNumber")]
     pub kp_number: f64,
-    /// Sidereal longitude in degrees (KP ayanamsa corrected).
+    /// Sidereal longitude in degrees (0-360), in the ayanamsa reported by frame.
     pub longitude: f64,
     /// Nakshatra the planet occupies.
     pub nakshatra: String,
@@ -8573,7 +8660,7 @@ pub struct KPChartResponsePlanetsItem {
     /// Rashi lord (sign ruler). First level of the KP significator hierarchy. Its house ownership determines L4 significations.
     #[serde(rename = "signLord")]
     pub sign_lord: String,
-    /// KP star lord, determines primary house signification.
+    /// KP star lord, the KP name for the nakshatra lord: always the same value as nakshatraLord. Determines primary house signification.
     #[serde(rename = "starLord")]
     pub star_lord: String,
     /// KP sub lord, the decisive factor. Planet gives results of the houses signified by its sub lord.
@@ -8596,12 +8683,14 @@ pub struct KPChartResponseNodes {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPChartResponseNodesRahu {
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// Occupied house number (1-12) based on Placidus cusps.
     pub house: f64,
     /// KP number (1-249) locating Rahu in the 249-division sub-lord scheme. Each of the 249 divisions maps to a unique sign, star lord and sub lord triple, so one integer pins the position precisely enough for KP event timing.
     #[serde(rename = "kpNumber")]
     pub kp_number: f64,
-    /// Sidereal longitude of Rahu (North Node).
+    /// Sidereal longitude of Rahu (North Node) in degrees (0-360), in the ayanamsa reported by frame.
     pub longitude: f64,
     /// Nakshatra of Rahu.
     pub nakshatra: String,
@@ -8626,12 +8715,14 @@ pub struct KPChartResponseNodesRahu {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPChartResponseNodesKetu {
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// Occupied house number (1-12) based on Placidus cusps.
     pub house: f64,
     /// KP number (1-249) locating Ketu in the 249-division sub-lord scheme. Each of the 249 divisions maps to a unique sign, star lord and sub lord triple, so one integer pins the position precisely enough for KP event timing.
     #[serde(rename = "kpNumber")]
     pub kp_number: f64,
-    /// Sidereal longitude of Ketu (South Node). Always 180 degrees from Rahu.
+    /// Sidereal longitude of Ketu (South Node) in degrees (0-360), in the ayanamsa reported by frame. Always 180 degrees from Rahu.
     pub longitude: f64,
     /// Nakshatra of Ketu.
     pub nakshatra: String,
@@ -8656,7 +8747,7 @@ pub struct KPChartResponseNodesKetu {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPChartResponseMeta {
-    /// KP Newcomb ayanamsa value in degrees. Precession correction applied to convert tropical to sidereal positions.
+    /// Degrees of the requested ayanamsa (named in ayanamsaType) subtracted from every tropical longitude to give the sidereal positions in this chart. The same value as frame.ayanamsaDegrees.
     pub ayanamsa: f64,
     /// Ayanamsa system used, echoing the ayanamsa field of the request: "kp-newcomb", "kp-old", "lahiri", "raman" or "custom".
     #[serde(rename = "ayanamsaType")]
@@ -8683,6 +8774,16 @@ pub struct KPChartResponseHouseThemes {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, Vec<String>>,
 }
+/// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct KPChartResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
+}
 string_enum! {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     KPChartResponseFocus {
@@ -8694,12 +8795,14 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPChartResponseCuspsItem {
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// House number (1-12).
     pub house: f64,
     /// KP number (1-249) for the cusp degree.
     #[serde(rename = "kpNumber")]
     pub kp_number: f64,
-    /// Placidus cusp longitude in sidereal degrees.
+    /// Placidus cusp longitude in sidereal degrees (0-360), in the ayanamsa reported by frame.
     pub longitude: f64,
     /// Nakshatra at the cusp degree.
     pub nakshatra: String,
@@ -8713,7 +8816,7 @@ pub struct KPChartResponseCuspsItem {
     /// Lord of the zodiac sign at the cusp (house owner).
     #[serde(rename = "signLord")]
     pub sign_lord: String,
-    /// KP star lord of the cusp.
+    /// KP star lord of the cusp, the KP name for the nakshatra lord: always the same value as nakshatraLord.
     #[serde(rename = "starLord")]
     pub star_lord: String,
     /// KP sub lord of the cusp. the deciding factor for house-level predictions in KP astrology.
@@ -8727,10 +8830,12 @@ pub struct KPChartResponseCuspsItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KPChartResponseAscendant {
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// KP number (1-249) for the Ascendant degree.
     #[serde(rename = "kpNumber")]
     pub kp_number: f64,
-    /// Sidereal longitude of Ascendant (Lagna) in degrees.
+    /// Sidereal longitude of Ascendant (Lagna) in degrees (0-360), in the ayanamsa reported by frame.
     pub longitude: f64,
     /// Nakshatra (star) of the Ascendant.
     pub nakshatra: String,
@@ -8744,7 +8849,7 @@ pub struct KPChartResponseAscendant {
     /// Ruling planet of the Ascendant sign (the rashi lord). In KP this is the weakest of the four lords, ranked below the star lord and sub lord, but it still sets the broad temperament of the Lagna.
     #[serde(rename = "signLord")]
     pub sign_lord: String,
-    /// KP star lord of the Ascendant position.
+    /// KP star lord of the Ascendant position, the KP name for the nakshatra lord: always the same value as nakshatraLord.
     #[serde(rename = "starLord")]
     pub star_lord: String,
     /// KP sub lord of the Ascendant. crucial for KP predictions. The Ascendant sub lord determines overall life promise.
@@ -10808,6 +10913,8 @@ pub struct GetVedicDailyReadingResponseGrahasItem {
     pub bindu_count: Option<f64>,
     /// Gate 4. Whether the graha is combust at the transit moment, or null for the Sun and the two nodes where the question does not arise at all. Combustion voids a good transit under Phaladeepika XXVI.32 and aggravates a bad one.
     pub combust: Option<bool>,
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// Gate 4. Dignity of the graha in the sign it is transiting, or null for Rahu and Ketu which have none. Feeds the Phaladeepika XXVI.31 shield ("exalted" or "own" does no harm in an untoward bhava) and the XXVI.32 weakness ("debilitated" or "enemy" voids a good transit). One of exalted, own, debilitated, enemy, neutral.
     pub dignity: Option<GetVedicDailyReadingResponseGrahasItemDignity>,
     /// Gate 1. Whether houseFromMoon is on this graha classical favourable list (Phaladeepika XXVI.2). The baseline verdict, before vedha, bindus or the nullifiers have had their say.
@@ -11345,7 +11452,7 @@ pub struct GetUpcomingMoonPhasesResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetUpcomingMoonPhasesResponsePhasesItem {
-    /// Date of this moon phase transition (YYYY-MM-DD).
+    /// UTC calendar date of this moon phase transition (YYYY-MM-DD), the day holding its exact instant.
     pub date: String,
     /// Lunar phase name, canonical English in every language: New Moon, First Quarter Moon, Full Moon or Last Quarter Moon.
     pub phase: String,
@@ -11628,6 +11735,8 @@ pub struct GetSubDashasResponse {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub focus: Option<GetSubDashasResponseFocus>,
+    /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: GetSubDashasResponseFrame,
     /// Significations of each of the twelve bhavas (houses), keyed by house number 1 to 12, as short keywords. Bhava 1 is the Lagna (self, body, vitality), 2 wealth and speech, 4 home and mother, 7 marriage and partnership, 10 career and status, 11 gains. Use it to label the house numbers returned elsewhere in the response: a Vimshottari dasha period signifying houses 2, 7 and 8, or a KP significator carrying houses 11 and 6, becomes readable text without a separate lookup call. Returned once per response rather than repeated per period, and localized by the lang query parameter alongside every other interpretation field.
     #[serde(rename = "houseThemes", skip_serializing_if = "Option::is_none")]
     pub house_themes: Option<GetSubDashasResponseHouseThemes>,
@@ -11669,7 +11778,7 @@ pub struct GetSubDashasResponseMahadashaPeriod {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetSubDashasResponseMahadashaPeriodSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -11770,6 +11879,16 @@ pub struct GetSubDashasResponseHouseThemes {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, Vec<String>>,
 }
+/// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetSubDashasResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
+}
 string_enum! {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     GetSubDashasResponseFocus {
@@ -11818,7 +11937,7 @@ pub struct GetSubDashasResponseAntardashasItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetSubDashasResponseAntardashasItemSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -12030,6 +12149,8 @@ pub struct GetSookshmaDashasResponse {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub focus: Option<GetSookshmaDashasResponseFocus>,
+    /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: GetSookshmaDashasResponseFrame,
     /// Significations of each of the twelve bhavas (houses), keyed by house number 1 to 12, as short keywords. Bhava 1 is the Lagna (self, body, vitality), 2 wealth and speech, 4 home and mother, 7 marriage and partnership, 10 career and status, 11 gains. Use it to label the house numbers returned elsewhere in the response: a Vimshottari dasha period signifying houses 2, 7 and 8, or a KP significator carrying houses 11 and 6, becomes readable text without a separate lookup call. Returned once per response rather than repeated per period, and localized by the lang query parameter alongside every other interpretation field.
     #[serde(rename = "houseThemes", skip_serializing_if = "Option::is_none")]
     pub house_themes: Option<GetSookshmaDashasResponseHouseThemes>,
@@ -12086,7 +12207,7 @@ pub struct GetSookshmaDashasResponseSookshmaDashasItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetSookshmaDashasResponseSookshmaDashasItemSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -12243,7 +12364,7 @@ pub struct GetSookshmaDashasResponsePratyantardashaPeriod {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetSookshmaDashasResponsePratyantardashaPeriodSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -12385,6 +12506,16 @@ pub struct GetSookshmaDashasResponseHouseThemes {
     /// Every other key of the object, by name.
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, Vec<String>>,
+}
+/// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetSookshmaDashasResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
 }
 string_enum! {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
@@ -13376,6 +13507,8 @@ pub struct GetPratyantardashasResponse {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub focus: Option<GetPratyantardashasResponseFocus>,
+    /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: GetPratyantardashasResponseFrame,
     /// Significations of each of the twelve bhavas (houses), keyed by house number 1 to 12, as short keywords. Bhava 1 is the Lagna (self, body, vitality), 2 wealth and speech, 4 home and mother, 7 marriage and partnership, 10 career and status, 11 gains. Use it to label the house numbers returned elsewhere in the response: a Vimshottari dasha period signifying houses 2, 7 and 8, or a KP significator carrying houses 11 and 6, becomes readable text without a separate lookup call. Returned once per response rather than repeated per period, and localized by the lang query parameter alongside every other interpretation field.
     #[serde(rename = "houseThemes", skip_serializing_if = "Option::is_none")]
     pub house_themes: Option<GetPratyantardashasResponseHouseThemes>,
@@ -13424,7 +13557,7 @@ pub struct GetPratyantardashasResponsePratyantardashasItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetPratyantardashasResponsePratyantardashasItemSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -13553,6 +13686,16 @@ pub struct GetPratyantardashasResponseHouseThemes {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, Vec<String>>,
 }
+/// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetPratyantardashasResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
+}
 string_enum! {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     GetPratyantardashasResponseFocus {
@@ -13601,7 +13744,7 @@ pub struct GetPratyantardashasResponseAntardashaPeriod {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetPratyantardashasResponseAntardashaPeriodSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -13843,6 +13986,8 @@ pub struct GetPranaDashasResponse {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub focus: Option<GetPranaDashasResponseFocus>,
+    /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: GetPranaDashasResponseFrame,
     /// Significations of each of the twelve bhavas (houses), keyed by house number 1 to 12, as short keywords. Bhava 1 is the Lagna (self, body, vitality), 2 wealth and speech, 4 home and mother, 7 marriage and partnership, 10 career and status, 11 gains. Use it to label the house numbers returned elsewhere in the response: a Vimshottari dasha period signifying houses 2, 7 and 8, or a KP significator carrying houses 11 and 6, becomes readable text without a separate lookup call. Returned once per response rather than repeated per period, and localized by the lang query parameter alongside every other interpretation field.
     #[serde(rename = "houseThemes", skip_serializing_if = "Option::is_none")]
     pub house_themes: Option<GetPranaDashasResponseHouseThemes>,
@@ -13902,7 +14047,7 @@ pub struct GetPranaDashasResponseSookshmaPeriod {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetPranaDashasResponseSookshmaPeriodSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -14105,7 +14250,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetPranaDashasResponsePranaDashasItemSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -14247,6 +14392,16 @@ pub struct GetPranaDashasResponseHouseThemes {
     /// Every other key of the object, by name.
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, Vec<String>>,
+}
+/// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetPranaDashasResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
 }
 string_enum! {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
@@ -14563,8 +14718,10 @@ pub struct GetPlanetaryNodePassagesResponse {
 pub struct GetPlanetaryNodePassagesResponseEventsItem {
     /// Date of the crossing in the requested timezone (YYYY-MM-DD).
     pub date: String,
-    /// Combined crossing timestamp in the requested timezone.
+    /// Combined crossing timestamp in the requested timezone. Local wall clock with no offset suffix, seconds always 00 (YYYY-MM-DDTHH:MM:SS).
     pub datetime: String,
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// ascending is the crossing from south of the ecliptic to north, at the body north node. descending is the reverse, at its south node.
     pub direction: GetPlanetaryNodePassagesResponseEventsItemDirection,
     /// Tropical ecliptic longitude of the body at the crossing, in degrees. This is the only value in the response that depends on the zodiac frame.
@@ -14976,7 +15133,7 @@ pub struct GetMoonCalendarResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetMoonCalendarResponseCalendarItem {
-    /// Calendar date (YYYY-MM-DD).
+    /// UTC calendar date (YYYY-MM-DD). A New, First Quarter, Full or Last Quarter Moon is named on the UTC day holding its exact instant.
     pub date: String,
     /// Moon illumination percentage (0-100) at noon on this date.
     pub illumination: f64,
@@ -15120,7 +15277,7 @@ pub struct GetMonthlyTropicalTransitsResponse {
 pub struct GetMonthlyTropicalTransitsResponseTransitEventsItem {
     /// Date of the ingress in the requested timezone (YYYY-MM-DD).
     pub date: String,
-    /// Combined ingress timestamp in the requested timezone.
+    /// Combined ingress timestamp in the requested timezone. Local wall clock with no offset suffix, seconds always 00 (YYYY-MM-DDTHH:MM:SS).
     pub datetime: String,
     /// Tropical sign the body leaves. Canonical English.
     #[serde(rename = "fromSign")]
@@ -15149,6 +15306,8 @@ pub struct GetMonthlyTropicalTransitsResponseTransitEventsItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetMonthlyTropicalTransitsResponseStartingPositionsItem {
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// Tropical ecliptic longitude in degrees at 00:00 UTC on the first of the month.
     pub longitude: f64,
     /// Body name, canonical English.
@@ -15234,7 +15393,7 @@ pub struct GetMonthlyTropicalEphemerisResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetMonthlyTropicalEphemerisResponseDaysItem {
-    /// Date in YYYY-MM-DD format.
+    /// UTC calendar date (YYYY-MM-DD). Positions are read at 12:00 UTC on it.
     pub date: String,
     /// Tropical positions of all 14 Western bodies on this date at noon UTC.
     pub positions: Vec<GetMonthlyTropicalEphemerisResponseDaysItemPositionsItem>,
@@ -15309,7 +15468,7 @@ pub struct GetMonthlyTropicalAspectsResponseEventsItem {
     pub aspect_localized: Option<String>,
     /// Date the aspect is closest to exact, in the requested timezone (YYYY-MM-DD).
     pub date: String,
-    /// Combined timestamp of closest approach, in the requested timezone.
+    /// Combined timestamp of closest approach, in the requested timezone. Local wall clock with no offset suffix, seconds always 00 (YYYY-MM-DDTHH:MM:SS).
     pub datetime: String,
     /// Whether the aspect is harmonious, challenging or neutral. Canonical English, so a calendar can color or filter on it directly. natureLocalized carries the reader-facing form.
     pub nature: String,
@@ -15400,6 +15559,8 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetMonthlyTransitsResponse {
+    /// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: GetMonthlyTransitsResponseFrame,
     /// Month of the monthly transit analysis. Echoes the month that was requested, or the current UTC month when it was omitted.
     pub month: f64,
     /// Planetary positions at the beginning of the month (day 1, 00:00 UTC).
@@ -15448,7 +15609,9 @@ pub struct GetMonthlyTransitsResponseTransitEventsItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetMonthlyTransitsResponseStartingPositionsItem {
-    /// Sidereal longitude at the start of the month.
+    /// Degree within the zodiac sign at the start of the month (0-29.999).
+    pub degree: f64,
+    /// Longitude at the start of the month in degrees (0-360), in the frame reported by `frame`.
     pub longitude: f64,
     /// Planet (graha) name. One of the 9 Navagraha used in Vedic transit (Gochar) analysis. Always English, whatever the lang parameter says, so it stays safe to compare against in code. Use planetLocalized for anything a reader sees.
     pub planet: String,
@@ -15460,6 +15623,16 @@ pub struct GetMonthlyTransitsResponseStartingPositionsItem {
     /// Zodiac sign name in the requested language, for display. Present only when lang is set to a language other than English.
     #[serde(rename = "signLocalized", skip_serializing_if = "Option::is_none")]
     pub sign_localized: Option<String>,
+}
+/// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetMonthlyTransitsResponseFrame {
+    /// Zodiac frame of every longitude and sign in this response, echoing the coordinateSystem request field: "lahiri" for sidereal (the default), "tropical" for tropical.
+    pub ayanamsa: String,
+    /// Degrees subtracted from every tropical longitude in this response, 0 under tropical. Under sidereal it is Lahiri read at the start of the month (day 1, 00:00 UTC), the instant of startingPositions; each sign change is found in Lahiri read at its own instant. Subtract it back to recover the tropical positions.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
 }
 /// Request body of `getMonthlyTransits`.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
@@ -15925,10 +16098,22 @@ string_enum! {
 pub struct GetMonthlyEphemerisResponse {
     /// Daily planetary position entries for the entire month.
     pub days: Vec<GetMonthlyEphemerisResponseDaysItem>,
+    /// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: GetMonthlyEphemerisResponseFrame,
     /// Month of the ephemeris. Echoes the month that was requested, or the current UTC month when it was omitted.
     pub month: f64,
     /// Year of the ephemeris. Echoes the year that was requested, or the current UTC year when it was omitted.
     pub year: f64,
+}
+/// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetMonthlyEphemerisResponseFrame {
+    /// Zodiac frame of every longitude and sign in this response, echoing the coordinateSystem request field: "lahiri" for sidereal (the default), "tropical" for tropical.
+    pub ayanamsa: String,
+    /// Degrees subtracted from every tropical longitude in this response, 0 under tropical. Under sidereal it is Lahiri read at noon UTC on the first day of the month; each day subtracts Lahiri read at its own noon, which moves about 4 arcseconds across a month. Subtract it back to recover the tropical positions.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
 }
 /// One entry of `days`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -15936,7 +16121,7 @@ pub struct GetMonthlyEphemerisResponse {
 pub struct GetMonthlyEphemerisResponseDaysItem {
     /// Date in YYYY-MM-DD format.
     pub date: String,
-    /// Sidereal positions of all 9 Vedic planets on this date at noon UTC.
+    /// Positions of all 9 Vedic planets on this date at noon UTC, in the frame reported by `frame`.
     pub positions: Vec<GetMonthlyEphemerisResponseDaysItemPositionsItem>,
 }
 /// One entry of `positions`.
@@ -15949,11 +16134,11 @@ pub struct GetMonthlyEphemerisResponseDaysItemPositionsItem {
     /// Whether the planet is in retrograde motion (vakri) on this date.
     #[serde(rename = "isRetrograde")]
     pub is_retrograde: bool,
-    /// Sidereal ecliptic longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Ecliptic longitude in degrees (0-360), in the frame reported by `frame`: Lahiri sidereal by default, tropical when coordinateSystem is tropical.
     pub longitude: f64,
     /// Planet name, one of the Navagraha (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu). Always English, whatever the lang parameter says, so it stays safe to compare against in code. Use planetLocalized for anything a reader sees.
     pub planet: String,
-    /// Planet name in the requested language, for display. Present only when lang is set to a language other than English, since in English it would repeat planet exactly. Rahu and Ketu are rendered as the lunar nodes they are, so Spanish returns Nodo Norte and Nodo Sur while Hindi returns their Sanskrit names.
+    /// Planet name in the requested language, for display. Present only when lang is set to a language other than English, since in English it would repeat planet exactly. Rahu and Ketu keep their Jyotish names, written in the script of the language, so Spanish returns Rahu and Ketu while Hindi returns राहु and केतु.
     #[serde(rename = "planetLocalized", skip_serializing_if = "Option::is_none")]
     pub planet_localized: Option<String>,
     /// Zodiac sign (rashi) the planet occupies on this date. Always English, whatever the lang parameter says, so it stays safe to compare against in code. Use signLocalized for anything a reader sees.
@@ -16027,7 +16212,7 @@ pub struct GetMonthlyDeclinationParallelsResponse {
 pub struct GetMonthlyDeclinationParallelsResponseEventsItem {
     /// Date the contact is closest to exact, in the requested timezone (YYYY-MM-DD).
     pub date: String,
-    /// Combined timestamp of closest approach, in the requested timezone.
+    /// Combined timestamp of closest approach, in the requested timezone. Local wall clock with no offset suffix, seconds always 00 (YYYY-MM-DDTHH:MM:SS).
     pub datetime: String,
     /// Geocentric declination of the first body at the reported instant, in degrees. Positive is north of the celestial equator, negative south.
     pub declination1: f64,
@@ -16123,12 +16308,24 @@ string_enum! {
 pub struct GetMonthlyAspectsResponse {
     /// All planetary aspect events detected during the month, sorted chronologically by closest approach date.
     pub events: Vec<GetMonthlyAspectsResponseEventsItem>,
+    /// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: GetMonthlyAspectsResponseFrame,
     /// Month of the aspect analysis. Echoes the month that was requested, or the current UTC month when it was omitted.
     pub month: f64,
     /// Timezone offset from UTC in hours that the event dates and times are reported in. Echoes the requested timezone.
     pub timezone: f64,
     /// Year of the aspect analysis. Echoes the year that was requested, or the current UTC year when it was omitted.
     pub year: f64,
+}
+/// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetMonthlyAspectsResponseFrame {
+    /// Zodiac frame of every longitude and sign in this response, echoing the coordinateSystem request field: "lahiri" for sidereal (the default), "tropical" for tropical.
+    pub ayanamsa: String,
+    /// Degrees subtracted from every tropical longitude in this response, 0 under tropical. Under sidereal it is Lahiri read at the start of the month (day 1, 00:00 UTC); each event subtracts Lahiri read at its own instant, which moves about 4 arcseconds across a month. Subtract it back to recover the tropical positions.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
 }
 /// One entry of `events`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -16149,7 +16346,7 @@ pub struct GetMonthlyAspectsResponseEventsItem {
     /// First planet name in the requested language, for display. Present only when lang is set to a language other than English, since in English it would repeat planet1 exactly.
     #[serde(rename = "planet1Localized", skip_serializing_if = "Option::is_none")]
     pub planet1_localized: Option<String>,
-    /// Sidereal longitude of the first planet at time of aspect (Lahiri ayanamsa).
+    /// Longitude of the first planet at the time of aspect, in degrees (0-360), in the frame reported by `frame`.
     #[serde(rename = "planet1Longitude")]
     pub planet1_longitude: f64,
     /// Second planet forming the aspect. Always English, whatever the lang parameter says. Use planet2Localized for anything a reader sees.
@@ -16157,7 +16354,7 @@ pub struct GetMonthlyAspectsResponseEventsItem {
     /// Second planet name in the requested language, for display. Present only when lang is set to a language other than English.
     #[serde(rename = "planet2Localized", skip_serializing_if = "Option::is_none")]
     pub planet2_localized: Option<String>,
-    /// Sidereal longitude of the second planet at time of aspect.
+    /// Longitude of the second planet at the time of aspect, in degrees (0-360), in the frame reported by `frame`.
     #[serde(rename = "planet2Longitude")]
     pub planet2_longitude: f64,
     /// Time when the aspect is closest to exact (HH:MM, 24-hour). Adjusted to requested timezone.
@@ -16577,6 +16774,8 @@ pub struct GetMajorDashasResponse {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub focus: Option<GetMajorDashasResponseFocus>,
+    /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: GetMajorDashasResponseFrame,
     /// Significations of each of the twelve bhavas (houses), keyed by house number 1 to 12, as short keywords. Bhava 1 is the Lagna (self, body, vitality), 2 wealth and speech, 4 home and mother, 7 marriage and partnership, 10 career and status, 11 gains. Use it to label the house numbers returned elsewhere in the response: a Vimshottari dasha period signifying houses 2, 7 and 8, or a KP significator carrying houses 11 and 6, becomes readable text without a separate lookup call. Returned once per response rather than repeated per period, and localized by the lang query parameter alongside every other interpretation field.
     #[serde(rename = "houseThemes", skip_serializing_if = "Option::is_none")]
     pub house_themes: Option<GetMajorDashasResponseHouseThemes>,
@@ -16640,7 +16839,7 @@ pub struct GetMajorDashasResponseMahadashasItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetMajorDashasResponseMahadashasItemSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -16726,6 +16925,16 @@ pub struct GetMajorDashasResponseHouseThemes {
     /// Every other key of the object, by name.
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, Vec<String>>,
+}
+/// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetMajorDashasResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
 }
 string_enum! {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
@@ -16852,12 +17061,24 @@ string_enum! {
 pub struct GetLunarAspectsResponse {
     /// All Moon aspect events during the month, sorted chronologically. Moon completes one full cycle in approximately 27 days.
     pub events: Vec<GetLunarAspectsResponseEventsItem>,
+    /// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: GetLunarAspectsResponseFrame,
     /// Month of the lunar aspect analysis. Echoes the month that was requested, or the current UTC month when it was omitted.
     pub month: f64,
     /// Timezone offset from UTC in hours that the event dates and times are reported in. Echoes the requested timezone.
     pub timezone: f64,
     /// Year of the lunar aspect analysis. Echoes the year that was requested, or the current UTC year when it was omitted.
     pub year: f64,
+}
+/// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetLunarAspectsResponseFrame {
+    /// Zodiac frame of every longitude and sign in this response, echoing the coordinateSystem request field: "lahiri" for sidereal (the default), "tropical" for tropical.
+    pub ayanamsa: String,
+    /// Degrees subtracted from every tropical longitude in this response, 0 under tropical. Under sidereal it is Lahiri read at the start of the month (day 1, 00:00 UTC); each event subtracts Lahiri read at its own instant, which moves about 4 arcseconds across a month. Subtract it back to recover the tropical positions.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
 }
 /// One entry of `events`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -16871,7 +17092,7 @@ pub struct GetLunarAspectsResponseEventsItem {
     pub datetime: String,
     /// Actual angular distance between Moon and the aspected planet in degrees.
     pub distance: f64,
-    /// Sidereal longitude of the Moon at the time of aspect (Lahiri ayanamsa).
+    /// Longitude of the Moon at the time of aspect, in degrees (0-360), in the frame reported by `frame`.
     #[serde(rename = "moonLongitude")]
     pub moon_longitude: f64,
     /// Angular distance from exact lunar aspect in degrees. Smaller orb = stronger Moon influence.
@@ -16881,7 +17102,7 @@ pub struct GetLunarAspectsResponseEventsItem {
     /// Planet name in the requested language, for display. Present only when lang is set to a language other than English, since in English it would repeat planet exactly.
     #[serde(rename = "planetLocalized", skip_serializing_if = "Option::is_none")]
     pub planet_localized: Option<String>,
-    /// Sidereal longitude of the aspected planet at the time of aspect.
+    /// Longitude of the aspected planet at the time of aspect, in degrees (0-360), in the frame reported by `frame`.
     #[serde(rename = "planetLongitude")]
     pub planet_longitude: f64,
     /// Time of closest approach for this lunar aspect (HH:MM, 24-hour). Adjusted to requested timezone.
@@ -17720,10 +17941,22 @@ string_enum! {
 pub struct GetEclipticCrossingsResponse {
     /// All ecliptic crossing events for visible planets during the year, sorted chronologically.
     pub events: Vec<GetEclipticCrossingsResponseEventsItem>,
+    /// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: GetEclipticCrossingsResponseFrame,
     /// Timezone offset from UTC in hours that the event dates and times are reported in. Echoes the requested timezone.
     pub timezone: f64,
     /// Year scanned for ecliptic crossings.
     pub year: f64,
+}
+/// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetEclipticCrossingsResponseFrame {
+    /// Zodiac frame of every longitude and sign in this response, echoing the coordinateSystem request field: "lahiri" for sidereal (the default), "tropical" for tropical.
+    pub ayanamsa: String,
+    /// Degrees subtracted from every tropical longitude in this response, 0 under tropical. Under sidereal it is Lahiri read at 00:00 UTC on 1 January of the year; each crossing subtracts Lahiri read at its own instant, which moves about 50 arcseconds across a year. Subtract it back to recover the tropical positions.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
 }
 /// One entry of `events`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -17733,9 +17966,11 @@ pub struct GetEclipticCrossingsResponseEventsItem {
     pub date: String,
     /// Full datetime of the ecliptic crossing. Adjusted to requested timezone.
     pub datetime: String,
+    /// Degree within the zodiac sign at the crossing (0-29.999).
+    pub degree: f64,
     /// Ascending = planet moves from south to north of the ecliptic. Descending = north to south.
     pub direction: GetEclipticCrossingsResponseEventsItemDirection,
-    /// Longitude of the planet at the moment of crossing, in the requested coordinateSystem: sidereal (Lahiri ayanamsa) by default, tropical when asked.
+    /// Longitude of the planet at the moment of crossing, in degrees (0-360), in the frame reported by `frame`: sidereal (Lahiri ayanamsa) by default, tropical when coordinateSystem asks for it.
     pub longitude: f64,
     /// Planet crossing the ecliptic plane. Sun is excluded (always on the ecliptic by definition). Always English, whatever the lang parameter says, so it stays safe to compare against in code. Use planetLocalized for anything a reader sees.
     pub planet: String,
@@ -20242,7 +20477,7 @@ string_enum! {
 pub struct GetCurrentMoonPhaseResponse {
     /// Lunar age in days since the last New Moon. Full lunation cycle is ~29.53 days.
     pub age: f64,
-    /// Date of this moon phase calculation (YYYY-MM-DD).
+    /// Requested date (YYYY-MM-DD) in the request timezone; with `date` omitted, today in that timezone.
     pub date: String,
     /// Degree of the Moon within its current zodiac sign (0-29.999).
     pub degree: f64,
@@ -20344,6 +20579,8 @@ pub struct GetCurrentDashaResponse {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub focus: Option<GetCurrentDashaResponseFocus>,
+    /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: GetCurrentDashaResponseFrame,
     /// Significations of each of the twelve bhavas (houses), keyed by house number 1 to 12, as short keywords. Bhava 1 is the Lagna (self, body, vitality), 2 wealth and speech, 4 home and mother, 7 marriage and partnership, 10 career and status, 11 gains. Use it to label the house numbers returned elsewhere in the response: a Vimshottari dasha period signifying houses 2, 7 and 8, or a KP significator carrying houses 11 and 6, becomes readable text without a separate lookup call. Returned once per response rather than repeated per period, and localized by the lang query parameter alongside every other interpretation field.
     #[serde(rename = "houseThemes", skip_serializing_if = "Option::is_none")]
     pub house_themes: Option<GetCurrentDashaResponseHouseThemes>,
@@ -20424,7 +20661,7 @@ pub struct GetCurrentDashaResponseSookshmaDasha {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetCurrentDashaResponseSookshmaDashaSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -20649,7 +20886,7 @@ pub struct GetCurrentDashaResponsePratyantardasha {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetCurrentDashaResponsePratyantardashaSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -20810,7 +21047,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetCurrentDashaResponsePranaDashaSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -20973,7 +21210,7 @@ pub struct GetCurrentDashaResponseMahadasha {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetCurrentDashaResponseMahadashaSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -21069,6 +21306,16 @@ pub struct GetCurrentDashaResponseHouseThemes {
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, Vec<String>>,
 }
+/// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetCurrentDashaResponseFrame {
+    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    pub ayanamsa: String,
+    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
+}
 string_enum! {
     /// Which signification vocabulary produced the houseThemes keywords in this response, echoing the focus query parameter. Always present, and "general" when the parameter was omitted. Read it to label a rendered house legend, or to tell two cached responses apart when only one asked for the finance lens.
     GetCurrentDashaResponseFocus {
@@ -21128,7 +21375,7 @@ pub struct GetCurrentDashaResponseAntardasha {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetCurrentDashaResponseAntardashaSignificators {
-    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at.
+    /// House 1-12 this lord occupies in the Placidus birth chart. Its own Level 2 signification, repeated here because the occupied house is the first thing a KP reading looks at. A Placidus house, so it can differ from the whole-sign house POST /birth-chart reports for the same graha.
     pub house: i64,
     /// Every house this lord signifies, deduplicated and ordered strongest tier first. Where a house is reached at more than one level it is listed once, at its strongest. This is the flat "houses signified" column of a KP dasha table.
     #[serde(rename = "signifiedHouses")]
@@ -29922,10 +30169,13 @@ pub struct DivisionalChartResponseChartMeta {
         DivisionalChartResponseChartMetaAdditionalProperty,
     >,
 }
-/// One graha as the requested varga places it: the divisional rashi and house, with the D1 longitude and nakshatra carried over so a Vargottama check needs no second call.
+/// One graha as the requested varga places it: the divisional rashi, degree and house, with the D1 longitude and nakshatra carried over so a Vargottama check needs no second call.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct DivisionalChartResponseChartMetaAdditionalProperty {
+    /// Degrees advanced into the divisional sign, 0 to 30. This is the figure a varga chart displays beside the sign: the D1 degree within its rashi multiplied by the division number. Absent on D30, whose unequal segments define no degree.
+    #[serde(rename = "degreeInRashi", skip_serializing_if = "Option::is_none")]
+    pub degree_in_rashi: Option<f64>,
     /// Planet (graha) name. One of 9 Navagraha (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu) or Lagna (Ascendant). Used to match transits and dasha lords to divisional chart placements.
     pub graha: String,
     /// Bhava (house) number 1-12 in this divisional chart, counted whole-sign from the divisional Lagna. Specific to this varga and differs from the D1 birth-chart house.
@@ -29934,7 +30184,7 @@ pub struct DivisionalChartResponseChartMetaAdditionalProperty {
     /// True if the planet is in retrograde motion (appears to move backward through the zodiac). Retrograde planets carry intensified or internalized significations in Vedic interpretation.
     #[serde(rename = "isRetrograde")]
     pub is_retrograde: bool,
-    /// Original sidereal longitude in degrees (0-360) using Lahiri ayanamsa, same as D1 birth chart. Sign placement changes per division but longitude is preserved for cross-chart reference.
+    /// D1 sidereal longitude in degrees (0-360), in the frame reported by `frame`. Carried over from the birth chart for cross-chart reference; it is not a position in the divisional sign, which is `degreeInRashi`.
     pub longitude: f64,
     /// Nakshatra (lunar mansion) data for this planet. Nakshatras are the 27-fold division of the zodiac central to Vedic timing and compatibility systems.
     pub nakshatra: DivisionalChartResponseChartMetaAdditionalPropertyNakshatra,
@@ -29981,6 +30231,9 @@ pub struct DivisionalChartResponseChartAries {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct DivisionalChartResponseChartAriesSignsItem {
+    /// Degrees advanced into this divisional sign, 0 to 30. The figure a varga chart displays beside the sign. Absent on D30.
+    #[serde(rename = "degreeInRashi", skip_serializing_if = "Option::is_none")]
+    pub degree_in_rashi: Option<f64>,
     /// Planet (graha) placed in this divisional sign.
     pub graha: String,
     /// Bhava (house) number 1-12 in this divisional chart, counted whole-sign from the divisional Lagna.
@@ -29989,7 +30242,7 @@ pub struct DivisionalChartResponseChartAriesSignsItem {
     /// True if the planet is in retrograde motion.
     #[serde(rename = "isRetrograde")]
     pub is_retrograde: bool,
-    /// Original sidereal longitude in degrees (0-360), same as the D1 birth chart. Preserved for cross-chart reference.
+    /// D1 sidereal longitude in degrees (0-360), carried over from the birth chart for cross-chart reference.
     pub longitude: f64,
     /// Nakshatra (lunar mansion) data for this planet, carried over from the D1 chart.
     pub nakshatra: DivisionalChartResponseChartAriesSignsItemNakshatra,
@@ -30786,7 +31039,7 @@ pub struct CastYesNoResponseCard {
     pub arcana: CastYesNoResponseCardArcana,
     /// Unique card identifier in kebab-case (e.g. the-fool, ace-of-cups).
     pub id: String,
-    /// URL to the tarot card artwork image.
+    /// Card image from the original RoxyAPI deck: text-free Art Deco art above a title band, 600x1072 JPEG. Swap the extension for .png or .webp. Optional query parameters restyle the card: theme (a preset palette), primary and accent (brand hex colours, sent with the sig issued for that pair), font (title typeface), lang (title language), or deck=1909 for the classic 1909 deck.
     #[serde(rename = "imageUrl")]
     pub image_url: String,
     /// Key themes and concepts associated with this card in its current orientation (upright or reversed).
@@ -31392,7 +31645,7 @@ pub struct DrawnCard {
     pub health: Option<String>,
     /// Unique card identifier in kebab-case (e.g. the-fool, ace-of-cups).
     pub id: String,
-    /// URL to the tarot card artwork image.
+    /// Card image from the original RoxyAPI deck: text-free Art Deco art above a title band, 600x1072 JPEG. Swap the extension for .png or .webp. Optional query parameters restyle the card: theme (a preset palette), primary and accent (brand hex colours, sent with the sig issued for that pair), font (title typeface), lang (title language), or deck=1909 for the classic 1909 deck.
     #[serde(rename = "imageUrl")]
     pub image_url: String,
     /// Key themes and concepts associated with this card in its current orientation (upright or reversed).
@@ -31465,7 +31718,7 @@ pub struct Card {
     pub arcana: CardArcana,
     /// Unique card identifier in kebab-case, with no leading article on Major Arcana (e.g. fool, star, ace-of-cups, queen-of-swords). This is the canonical form, whatever spelling was requested.
     pub id: String,
-    /// URL to the tarot card artwork image in the Rider-Waite-Smith style.
+    /// Card image from the original RoxyAPI deck: text-free Art Deco art above a title band, 600x1072 JPEG. Swap the extension for .png or .webp. Optional query parameters restyle the card: theme (a preset palette), primary and accent (brand hex colours, sent with the sig issued for that pair), font (title typeface), lang (title language), or deck=1909 for the classic 1909 deck.
     #[serde(rename = "imageUrl")]
     pub image_url: String,
     /// Keywords for both upright and reversed orientations of this tarot card, useful for quick divination reference.
@@ -32057,6 +32310,8 @@ pub struct CalculateTransitResponseTransitingPlanetsItem {
     pub aspects_to_natal: Vec<
         CalculateTransitResponseTransitingPlanetsItemAspectsToNatalItem,
     >,
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// Graha drishti cast by this transiting graha onto the natal grahas, the Vedic reading of transit-to-natal aspects. Rahu and Ketu cast none. Empty when this graha reaches no occupied natal sign.
     #[serde(rename = "drishtiToNatal")]
     pub drishti_to_natal: Vec<
@@ -32067,7 +32322,7 @@ pub struct CalculateTransitResponseTransitingPlanetsItem {
     pub house_from_moon: f64,
     /// Gochara Kaksha: the ashtakavarga-qualified reading of this transit. The sign says where a graha is, this says whether the exact stretch it currently occupies is one its own Bhinnashtakavarga supports, which is the classical way of refining a transit verdict from sign-level to under four degrees.
     pub kaksha: CalculateTransitResponseTransitingPlanetsItemKaksha,
-    /// Current sidereal longitude of the transiting planet.
+    /// Longitude of the transiting planet at the transit datetime, in degrees (0-360), in the frame reported by `frame`.
     pub longitude: f64,
     /// Transiting planet name.
     pub name: String,
@@ -32142,9 +32397,11 @@ pub struct CalculateTransitResponseTransitingPlanetsItemAspectsToNatalItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateTransitResponseNatalPlanetsItem {
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi).
     pub house: f64,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Natal longitude in degrees (0-360), in the frame reported by `frame`.
     pub longitude: f64,
     /// Graha name, Sun through Ketu. The Lagna is not one of these entries; it is a house frame rather than a body, and the natal house numbers on every entry are counted from it.
     pub name: String,
@@ -32174,9 +32431,9 @@ pub struct CalculateTransitResponseKeyTransitsItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateTransitResponseFrame {
-    /// Sidereal frame this chart was cast in, echoing the ayanamsa request field. "lahiri" when the field was omitted.
+    /// Zodiac frame of every longitude and sign in this response, echoing the coordinateSystem request field: "lahiri" for sidereal (the default), "tropical" for tropical.
     pub ayanamsa: String,
-    /// Degrees actually subtracted from every tropical longitude to produce this chart, read at the birth instant. Subtract it back to recover the tropical positions, or compare it against your reference software to confirm you are in the same frame before chasing a placement difference.
+    /// Degrees subtracted from every tropical longitude in this response, 0 under tropical. Under sidereal it is Lahiri read at the birth instant; the transit positions use the same named frame resolved at their own instant. Subtract it back to recover the tropical positions.
     #[serde(rename = "ayanamsaDegrees")]
     pub ayanamsa_degrees: f64,
 }
@@ -32244,7 +32501,7 @@ pub struct CalculateTransitAspectsResponse {
     pub natal_planets: Vec<CalculateTransitAspectsResponseNatalPlanetsItem>,
     /// Statistical summary of all transit aspects. The harmonious-to-challenging ratio reveals the overall transit weather, meaning whether the current period favors ease or demands effort.
     pub summary: CalculateTransitAspectsResponseSummary,
-    /// Date and time of the transit calculation.
+    /// Date and time of the transit calculation (YYYY-MM-DD HH:MM:SS), on the clock of the natal chart timezone at the transit date.
     #[serde(rename = "transitDate")]
     pub transit_date: String,
     /// Current transiting positions in the tropical zodiac, each placed in the natal house it is passing through. All 14 celestial bodies: the 10 classical planets (Sun through Pluto), the lunar nodes, Chiron, and Black Moon Lilith.
@@ -32940,6 +33197,8 @@ pub struct CalculateSynastryResponsePerson2PlanetsItem {
 pub struct CalculateSynastryResponsePerson2Ascendant {
     /// Degree within the Ascendant sign (0-29.999).
     pub degree: f64,
+    /// Tropical ecliptic longitude of the Ascendant in degrees (0-360), on the same scale as planets\[\].longitude, so it plots on the same wheel.
+    pub longitude: f64,
     /// Ascendant (rising sign) of this person. Always English, whatever the lang parameter says. Use signLocalized for anything a reader sees.
     pub sign: String,
     /// Ascendant sign name in the requested language, for display only. Present only when lang is set to a language other than English, since in English it would repeat its canonical partner field exactly. Never compare against this value, compare against the canonical field beside it.
@@ -33003,6 +33262,8 @@ pub struct CalculateSynastryResponsePerson1PlanetsItem {
 pub struct CalculateSynastryResponsePerson1Ascendant {
     /// Degree within the Ascendant sign (0-29.999).
     pub degree: f64,
+    /// Tropical ecliptic longitude of the Ascendant in degrees (0-360), on the same scale as planets\[\].longitude, so it plots on the same wheel.
+    pub longitude: f64,
     /// Ascendant (rising sign) of this person. Always English, whatever the lang parameter says. Use signLocalized for anything a reader sees.
     pub sign: String,
     /// Ascendant sign name in the requested language, for display only. Present only when lang is set to a language other than English, since in English it would repeat its canonical partner field exactly. Never compare against this value, compare against the canonical field beside it.
@@ -36642,17 +36903,21 @@ pub struct CalculateDrishtiResponse {
     pub aspects: Vec<CalculateDrishtiResponseAspectsItem>,
     /// Chart time the aspects were calculated for, echoed back as the local wall clock of the request (ISO 8601, no offset). This is the `date` and `time` you sent, NOT a UTC instant: hold them fixed and vary `timezone` and every longitude moves while this field does not. Combine it with the `timezone` you sent to recover the absolute moment.
     pub datetime: String,
+    /// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+    pub frame: CalculateDrishtiResponseFrame,
     /// Pairs of planets aspecting each other simultaneously. Mutual aspects amplify planetary influence significantly.
     #[serde(rename = "mutualAspects")]
     pub mutual_aspects: Vec<CalculateDrishtiResponseMutualAspectsItem>,
-    /// Sidereal positions of all 9 planets at the given time.
+    /// Positions of all 9 planets at the given time, in the frame reported by `frame`.
     pub planets: Vec<CalculateDrishtiResponsePlanetsItem>,
 }
 /// One entry of `planets`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateDrishtiResponsePlanetsItem {
-    /// Sidereal longitude in degrees (0-360).
+    /// Degree within the zodiac sign (0-29.999).
+    pub degree: f64,
+    /// Longitude in degrees (0-360), in the frame reported by `frame`.
     pub longitude: f64,
     /// Planet name (Sun through Ketu, all 9 Vedic grahas).
     pub name: String,
@@ -36670,6 +36935,16 @@ pub struct CalculateDrishtiResponseMutualAspectsItem {
     pub planet1: String,
     /// Second planet in the mutual aspect pair.
     pub planet2: String,
+}
+/// The zodiac frame this response was computed in, so a cached or forwarded payload is self describing.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct CalculateDrishtiResponseFrame {
+    /// Zodiac frame of every longitude and sign in this response, echoing the coordinateSystem request field: "lahiri" for sidereal (the default), "tropical" for tropical.
+    pub ayanamsa: String,
+    /// Degrees subtracted from every tropical longitude in this response, 0 under tropical. Under sidereal it is Lahiri read at the chart time. Subtract it back to recover the tropical positions.
+    #[serde(rename = "ayanamsaDegrees")]
+    pub ayanamsa_degrees: f64,
 }
 /// One entry of `aspects`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -37341,7 +37616,7 @@ pub struct CalculateCompatibilityResponsePersonsPerson2 {
 pub struct CalculateCompatibilityResponsePersonsPerson2Venus {
     /// Degree within the zodiac sign (0-29.999).
     pub degree: f64,
-    /// Zodiac sign this planet occupies in the tropical zodiac.
+    /// Zodiac sign this planet occupies in the tropical zodiac. Canonical English in title case.
     pub sign: String,
 }
 /// Sun sign position. Core identity and ego.
@@ -37350,7 +37625,7 @@ pub struct CalculateCompatibilityResponsePersonsPerson2Venus {
 pub struct CalculateCompatibilityResponsePersonsPerson2Sun {
     /// Degree within the zodiac sign (0-29.999).
     pub degree: f64,
-    /// Zodiac sign this planet occupies in the tropical zodiac.
+    /// Zodiac sign this planet occupies in the tropical zodiac. Canonical English in title case.
     pub sign: String,
 }
 /// Moon sign position. Emotional nature and instincts.
@@ -37359,7 +37634,7 @@ pub struct CalculateCompatibilityResponsePersonsPerson2Sun {
 pub struct CalculateCompatibilityResponsePersonsPerson2Moon {
     /// Degree within the zodiac sign (0-29.999).
     pub degree: f64,
-    /// Zodiac sign this planet occupies in the tropical zodiac.
+    /// Zodiac sign this planet occupies in the tropical zodiac. Canonical English in title case.
     pub sign: String,
 }
 /// Mars sign position. Passion, desire, and conflict style.
@@ -37368,7 +37643,7 @@ pub struct CalculateCompatibilityResponsePersonsPerson2Moon {
 pub struct CalculateCompatibilityResponsePersonsPerson2Mars {
     /// Degree within the zodiac sign (0-29.999).
     pub degree: f64,
-    /// Zodiac sign this planet occupies in the tropical zodiac.
+    /// Zodiac sign this planet occupies in the tropical zodiac. Canonical English in title case.
     pub sign: String,
 }
 /// Key planet positions for person 1. Sun, Moon, Venus, and Mars sign placements.
@@ -37390,7 +37665,7 @@ pub struct CalculateCompatibilityResponsePersonsPerson1 {
 pub struct CalculateCompatibilityResponsePersonsPerson1Venus {
     /// Degree within the zodiac sign (0-29.999).
     pub degree: f64,
-    /// Zodiac sign this planet occupies in the tropical zodiac.
+    /// Zodiac sign this planet occupies in the tropical zodiac. Canonical English in title case.
     pub sign: String,
 }
 /// Sun sign position. Core identity and ego.
@@ -37399,7 +37674,7 @@ pub struct CalculateCompatibilityResponsePersonsPerson1Venus {
 pub struct CalculateCompatibilityResponsePersonsPerson1Sun {
     /// Degree within the zodiac sign (0-29.999).
     pub degree: f64,
-    /// Zodiac sign this planet occupies in the tropical zodiac.
+    /// Zodiac sign this planet occupies in the tropical zodiac. Canonical English in title case.
     pub sign: String,
 }
 /// Moon sign position. Emotional nature and instincts.
@@ -37408,7 +37683,7 @@ pub struct CalculateCompatibilityResponsePersonsPerson1Sun {
 pub struct CalculateCompatibilityResponsePersonsPerson1Moon {
     /// Degree within the zodiac sign (0-29.999).
     pub degree: f64,
-    /// Zodiac sign this planet occupies in the tropical zodiac.
+    /// Zodiac sign this planet occupies in the tropical zodiac. Canonical English in title case.
     pub sign: String,
 }
 /// Mars sign position. Passion, desire, and conflict style.
@@ -37417,7 +37692,7 @@ pub struct CalculateCompatibilityResponsePersonsPerson1Moon {
 pub struct CalculateCompatibilityResponsePersonsPerson1Mars {
     /// Degree within the zodiac sign (0-29.999).
     pub degree: f64,
-    /// Zodiac sign this planet occupies in the tropical zodiac.
+    /// Zodiac sign this planet occupies in the tropical zodiac. Canonical English in title case.
     pub sign: String,
 }
 /// One entry of `keyAspects`.
@@ -40170,6 +40445,9 @@ pub struct BirthChartResponseVirgoSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseVirgoSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -40181,7 +40459,7 @@ pub struct BirthChartResponseVirgoSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseVirgoSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponseVirgoSignsItemNakshatra,
@@ -40264,6 +40542,9 @@ pub struct BirthChartResponseTaurusSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseTaurusSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -40275,7 +40556,7 @@ pub struct BirthChartResponseTaurusSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseTaurusSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponseTaurusSignsItemNakshatra,
@@ -40358,6 +40639,9 @@ pub struct BirthChartResponseScorpioSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseScorpioSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -40369,7 +40653,7 @@ pub struct BirthChartResponseScorpioSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseScorpioSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponseScorpioSignsItemNakshatra,
@@ -40452,6 +40736,9 @@ pub struct BirthChartResponseSagittariusSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseSagittariusSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -40463,7 +40750,7 @@ pub struct BirthChartResponseSagittariusSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseSagittariusSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponseSagittariusSignsItemNakshatra,
@@ -40559,6 +40846,9 @@ pub struct BirthChartResponsePiscesSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponsePiscesSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -40570,7 +40860,7 @@ pub struct BirthChartResponsePiscesSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponsePiscesSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponsePiscesSignsItemNakshatra,
@@ -40638,7 +40928,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct BirthChartResponseModernPlanetsItem {
-    /// Degrees advanced into the sign, 0 to 30. This is the figure a chart displays beside the sign.
+    /// Degree within the rashi (0-29.999).
     #[serde(rename = "degreeInRashi")]
     pub degree_in_rashi: f64,
     /// True when the body appears to move backward. All three are retrograde for roughly 40 percent of each year, so this is the normal case rather than the exception.
@@ -40710,7 +41000,7 @@ pub struct BirthChartResponseMeta {
         BirthChartResponseMetaAdditionalProperty,
     >,
 }
-/// One graha placement: rashi, sidereal longitude, nakshatra with pada and lord, whole-sign bhava, retrogression, and the Baladi, Jagradadi and Deeptadi avastha states.
+/// One graha placement: rashi, degree in rashi, sidereal longitude, nakshatra with pada and lord, whole-sign bhava, retrogression, and the Baladi, Jagradadi and Deeptadi avastha states.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct BirthChartResponseMetaAdditionalProperty {
@@ -40723,6 +41013,9 @@ pub struct BirthChartResponseMetaAdditionalProperty {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseMetaAdditionalPropertyDeeptadi>,
+    /// Degree within the rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) name. One of 9 Navagraha (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu) or Lagna (Ascendant). Used for matching transits and dasha lords to natal positions.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi; Lagna itself is house 1). Present on the D1 birth chart; divisional charts omit it.
@@ -40734,7 +41027,7 @@ pub struct BirthChartResponseMetaAdditionalProperty {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseMetaAdditionalPropertyJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa. Precise position used for aspect calculations, divisional chart mapping, and transit analysis.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Precise position used for aspect calculations, divisional chart mapping, and transit analysis.
     pub longitude: f64,
     /// Nakshatra (lunar mansion) data for this planet. Nakshatras are the 27-fold division of the zodiac central to Vedic timing and compatibility systems.
     pub nakshatra: BirthChartResponseMetaAdditionalPropertyNakshatra,
@@ -40860,6 +41153,9 @@ pub struct BirthChartResponseLibraSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseLibraSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -40871,7 +41167,7 @@ pub struct BirthChartResponseLibraSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseLibraSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponseLibraSignsItemNakshatra,
@@ -40954,6 +41250,9 @@ pub struct BirthChartResponseLeoSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseLeoSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -40965,7 +41264,7 @@ pub struct BirthChartResponseLeoSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseLeoSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponseLeoSignsItemNakshatra,
@@ -41090,6 +41389,9 @@ pub struct BirthChartResponseGeminiSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseGeminiSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -41101,7 +41403,7 @@ pub struct BirthChartResponseGeminiSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseGeminiSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponseGeminiSignsItemNakshatra,
@@ -41206,6 +41508,9 @@ pub struct BirthChartResponseCapricornSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseCapricornSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -41217,7 +41522,7 @@ pub struct BirthChartResponseCapricornSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseCapricornSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponseCapricornSignsItemNakshatra,
@@ -41300,6 +41605,9 @@ pub struct BirthChartResponseCancerSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseCancerSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -41311,7 +41619,7 @@ pub struct BirthChartResponseCancerSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseCancerSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponseCancerSignsItemNakshatra,
@@ -41394,6 +41702,9 @@ pub struct BirthChartResponseAriesSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseAriesSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -41405,7 +41716,7 @@ pub struct BirthChartResponseAriesSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseAriesSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponseAriesSignsItemNakshatra,
@@ -41488,6 +41799,9 @@ pub struct BirthChartResponseAquariusSignsItem {
     /// Deeptadi avastha, the dispositional state of the graha, one of nine: Dipta (exalted, blazing), Svastha (own sign, healthy), Pramudita (great friend sign, delighted), Shanta (friendly sign, at peace), Dina (neutral sign, helpless), Duhkhita (enemy sign, sorrowful), Khala (great enemy sign, harsh), Vikala (joined by a natural malefic, disabled), Kopa (eclipsed by the Sun, enraged). Where more than one applies the more severe is returned, so combustion outranks a malefic conjunction, which outranks the sign reading. Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deeptadi: Option<BirthChartResponseAquariusSignsItemDeeptadi>,
+    /// Degree within this rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Planet (graha) placed in this sign.
     pub graha: String,
     /// Bhava (house) number 1-12, counted whole-sign from the Lagna (house 1 is the Lagna rashi). Present on the D1 birth chart; divisional charts (navamsa, varga) omit it.
@@ -41499,7 +41813,7 @@ pub struct BirthChartResponseAquariusSignsItem {
     /// Jagradadi avastha, the waking state of the graha set by its sign dignity: Jagrat (awake, own sign or exaltation, full results), Swapna (dreaming, a friendly or neutral sign, medium results), Sushupti (sleeping, an enemy sign or debilitation, no results). Present for the seven classical grahas on the D1 chart; Rahu, Ketu and the Lagna own no sign and are omitted.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub jagradadi: Option<BirthChartResponseAquariusSignsItemJagradadi>,
-    /// Sidereal longitude in degrees (0-360) using Lahiri ayanamsa.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`. Always inside the sign of the block it sits in.
     pub longitude: f64,
     /// The `nakshatra` field.
     pub nakshatra: BirthChartResponseAquariusSignsItemNakshatra,
@@ -41729,7 +42043,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct BhavChalitResponse {
-    /// Sidereal Lahiri Ascendant in degrees. The madhya of bhava 1.
+    /// Sidereal Ascendant in degrees, in the frame reported by `frame`. The madhya of bhava 1.
     pub ascendant: f64,
     /// The twelve Sripati bhavas in order with their boundaries and occupants.
     pub bhavas: Vec<BhavChalitResponseBhavasItem>,
@@ -41745,7 +42059,7 @@ pub struct BhavChalitResponse {
     /// Significations of each of the twelve bhavas (houses), keyed by house number 1 to 12, as short keywords. Bhava 1 is the Lagna (self, body, vitality), 2 wealth and speech, 4 home and mother, 7 marriage and partnership, 10 career and status, 11 gains. Use it to label the house numbers returned elsewhere in the response: a Vimshottari dasha period signifying houses 2, 7 and 8, or a KP significator carrying houses 11 and 6, becomes readable text without a separate lookup call. Returned once per response rather than repeated per period, and localized by the lang query parameter alongside every other interpretation field.
     #[serde(rename = "houseThemes")]
     pub house_themes: BhavChalitResponseHouseThemes,
-    /// Sidereal Lahiri Midheaven in degrees. The madhya of bhava 10.
+    /// Sidereal Midheaven in degrees, in the frame reported by `frame`. The madhya of bhava 10.
     pub midheaven: f64,
     /// How many of the nine grahas change house between the Rashi chart and the Chalit chart. Zero is a perfectly normal result and means the two charts agree for this nativity.
     #[serde(rename = "movedCount")]
@@ -41763,11 +42077,14 @@ pub struct BhavChalitResponseHouseThemes {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct BhavChalitResponseGrahasItem {
-    /// Bhava the graha falls in under the unequal Sripati cusps. This is the Bhav Chalit placement and the reason the chart exists.
+    /// Chalit house 1-12: the bhava the graha falls in under the unequal Sripati cusps, the same numbering as house on bhavas. This is the Bhav Chalit placement and the reason the chart exists; it can differ from rashiHouse, the whole-sign house the birth chart reports.
     pub bhava: f64,
+    /// Degree within the rashi (0-29.999).
+    #[serde(rename = "degreeInRashi")]
+    pub degree_in_rashi: f64,
     /// Graha name. All nine are placed, the seven classical grahas plus the lunar nodes Rahu and Ketu.
     pub graha: String,
-    /// Sidereal Lahiri longitude in degrees.
+    /// Sidereal longitude in degrees (0-360), in the frame reported by `frame`.
     pub longitude: f64,
     /// True when bhava and rashiHouse disagree, i.e. the graha changes house between the Rashi chart and the Chalit chart. These are the placements a practitioner opens this chart to check.
     pub moved: bool,
@@ -42027,7 +42344,7 @@ pub struct BasicCard {
     pub arcana: BasicCardArcana,
     /// Unique card identifier in kebab-case, with no leading article on Major Arcana (e.g. fool, star, ace-of-cups, queen-of-swords). This is the canonical form, whatever spelling was requested.
     pub id: String,
-    /// URL to the tarot card artwork image in the Rider-Waite-Smith style.
+    /// Card image from the original RoxyAPI deck: text-free Art Deco art above a title band, 600x1072 JPEG. Swap the extension for .png or .webp. Optional query parameters restyle the card: theme (a preset palette), primary and accent (brand hex colours, sent with the sig issued for that pair), font (title typeface), lang (title language), or deck=1909 for the classic 1909 deck.
     #[serde(rename = "imageUrl")]
     pub image_url: String,
     /// Display name of the tarot card as it appears in the Rider-Waite-Smith tradition.
@@ -42412,14 +42729,14 @@ pub struct AspectsResponse {
     /// Total number of aspects found after any filters applied.
     #[serde(rename = "aspectsFound")]
     pub aspects_found: f64,
-    /// Date used for this aspect calculation (YYYY-MM-DD).
+    /// Date used for this aspect calculation, on the clock of the request timezone (YYYY-MM-DD).
     pub date: String,
     /// Detected multi-planet aspect configurations (Grand Trine, Kite, T-Square, Grand Cross, Yod, Mystic Rectangle, Stellium).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub patterns: Option<Vec<AspectsResponsePatternsItem>>,
     /// Aspect summary with counts by nature and type.
     pub summary: AspectsResponseSummary,
-    /// Time used for this calculation (HH:MM:SS).
+    /// Time used for this calculation, on the clock of the request timezone (HH:MM:SS).
     pub time: String,
     /// Timezone offset from UTC in decimal hours.
     pub timezone: f64,
@@ -43660,7 +43977,7 @@ pub struct CastYesNoRequest {
     /// Your specific yes/no question. Be clear and focused. Good: "Should I move to a new city?" Bad: "What should I do about my life?" The more specific the question, the more useful the tarot guidance.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub question: Option<String>,
-    /// Optional seed for reproducible results. Same seed + same question = same answer. Useful for testing, sharing readings, or ensuring consistency. Omit for random draws each time.
+    /// Optional seed for reproducible results. The same seed always draws the same card, whatever the question, so build it from your user and the question (for example `user-42:` plus a hash of the question) to give each question one answer. Useful for testing, sharing readings, or ensuring consistency. Omit for random draws each time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
 }
