@@ -3464,7 +3464,7 @@ pub struct ManglikResponse {
     /// Manglik dosha effects on marriage, personality, and relationships
     #[serde(skip_serializing_if = "Option::is_none")]
     pub effects: Option<ManglikResponseEffects>,
-    /// Classical cancellation factors that reduce Manglik dosha severity (own sign, exaltation, benefic aspects)
+    /// Classical mitigating factors present in the chart (Mars in own sign or exalted); severity keeps its house grade
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exceptions: Option<Vec<String>>,
     /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
@@ -6845,15 +6845,15 @@ pub struct KalsarpaResponse {
     /// Traditional Vedic remedies for Kalsarpa dosha including puja, mantras, and spiritual practices
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remedies: Option<Vec<String>>,
-    /// Kalsarpa dosha intensity based on Rahu-Ketu house positions
+    /// Kalsarpa dosha intensity; every present Kalsarpa reads Moderate
     #[serde(skip_serializing_if = "Option::is_none")]
     pub severity: Option<KalsarpaResponseSeverity>,
-    /// One of 12 Kalsarpa types based on Rahu house position (Ananta, Kulik, Vasuki, Shankhapala, Padma, Mahapadma, Takshak, Karkotak, Shankhachud, Ghatak, Vishdhar, Sheshnag)
+    /// One of 12 Kalsarpa types named by the house Rahu occupies from the Lagna (Ananta, Kulik, Vasuki, Shankhapala, Padma, Mahapadma, Takshak, Karkotak, Shankhachud, Ghatak, Vishdhar, Sheshnag)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub r#type: Option<String>,
 }
 string_enum! {
-    /// Kalsarpa dosha intensity based on Rahu-Ketu house positions
+    /// Kalsarpa dosha intensity; every present Kalsarpa reads Moderate
     KalsarpaResponseSeverity {
         Mild = "Mild",
         Moderate = "Moderate",
@@ -6878,7 +6878,7 @@ pub struct KalsarpaResponseEffects {
     pub career: String,
     /// When Kalsarpa effects are most active in Vimshottari dasha
     pub duration: String,
-    /// Physical and mental health implications
+    /// Classical counsel on routine and care
     pub health: String,
     /// Psychological and emotional effects
     pub mindset: String,

@@ -1189,7 +1189,7 @@ impl VedicAstrology<'_> {
     }
     /// Check Kalsarpa Dosha - Kalsarpa Yoga Calculator API
     ///
-    /// Detect Kalsarpa dosha (Kalsarpa yoga) when all 7 planets are hemmed between Rahu-Ketu axis. Accurate kalsarpa dosha calculator identifying 12 types (Ananta, Kulik, Vasuki, Shankhapala, Padma, Mahapadma, Takshak, Karkotak, Shankhachud, Ghatak, Vishdhar, Sheshnag). Returns severity and effects based on Rahu house position. Essential for Vedic astrology dosha analysis, birth chart evaluation, and matrimonial compatibility. Considered significant dosha affecting life obstacles and spiritual growth.
+    /// Detect Kalsarpa dosha (Kalsarpa yoga) when all 7 planets are hemmed between Rahu-Ketu axis. Accurate kalsarpa dosha calculator identifying 12 types (Ananta, Kulik, Vasuki, Shankhapala, Padma, Mahapadma, Takshak, Karkotak, Shankhachud, Ghatak, Vishdhar, Sheshnag). Returns the type named by the house of Rahu from the Lagna, with severity and traditional effects. Essential for Vedic astrology dosha analysis, birth chart evaluation, and matrimonial compatibility. Traditionally read as a significant dosha for obstacles and spiritual growth.
     ///
     /// `POST /vedic-astrology/dosha/kalsarpa`
     pub async fn check_kalsarpa_dosha(
@@ -1231,7 +1231,7 @@ impl VedicAstrology<'_> {
     }
     /// Check Sadhesati - Sade Sati Calculator API (Saturn Transit)
     ///
-    /// Calculate Sadhesati (Sade Sati) periods when Saturn transits 12th, 1st, and 2nd houses from natal Moon. Accurate sade sati calculator with current status and phase identification (Rising/Peak/Setting). Shani sadhesati 7.5 year period tracker. Returns Saturn transit dates and effects on life. Essential for Saturn transit analysis, sadhesati remedies timing, and understanding challenging Saturn periods in Vedic astrology. Important for timing major life decisions.
+    /// Calculate Sadhesati (Sade Sati) periods when Saturn transits 12th, 1st, and 2nd houses from natal Moon. Accurate sade sati calculator with current status and phase identification (Rising/Peak/Setting). Shani sadhesati 7.5 year period tracker. Returns whether Sade Sati is active today and the traditional reading of its phase. Essential for Saturn transit analysis, sadhesati remedies timing, and understanding challenging Saturn periods in Vedic astrology.
     ///
     /// `POST /vedic-astrology/dosha/sadhesati`
     pub async fn check_sadhesati(
