@@ -18756,6 +18756,8 @@ pub struct GetDetailedPanchangResponse {
     pub gulika: GetDetailedPanchangResponseGulika,
     /// Current planetary hora. Used for electional astrology and muhurta selection.
     pub hora: GetDetailedPanchangResponseHora,
+    /// Daily panchang interpretation
+    pub interpretation: GetDetailedPanchangResponseInterpretation,
     /// Karana (half-tithi) information. Fourth panchang element, changes twice per tithi.
     pub karana: GetDetailedPanchangResponseKarana,
     /// Location coordinates used for all time-based calculations.
@@ -18815,7 +18817,7 @@ pub struct GetDetailedPanchangResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetDetailedPanchangResponseYoga {
-    /// Characteristics and auspiciousness of this yoga for activity planning.
+    /// What this nitya yoga makes of the day, as classical muhurta practice reads it, including any hours it holds beginnings back.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub characteristics: Option<String>,
     /// Sanskrit name of the Nitya Yoga. One of 27 yogas formed by combined Sun-Moon motion, each with distinct auspiciousness.
@@ -19051,7 +19053,7 @@ pub struct GetDetailedPanchangResponseNishitaMuhurta {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetDetailedPanchangResponseNakshatra {
-    /// Personality traits and behavioral tendencies when the Moon occupies this nakshatra. Useful for daily panchang readings.
+    /// What the Moon nakshatra makes of the day, as classical muhurta practice reads it: the day meaning for daily panchang readings, never a birth trait.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub characteristics: Option<String>,
     /// Presiding deity of this nakshatra from Vedic mythology. Influences spiritual qualities and karmic themes.
@@ -19094,7 +19096,7 @@ pub struct GetDetailedPanchangResponseLocation {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetDetailedPanchangResponseKarana {
-    /// Activity suitability and characteristics of this karana for muhurta selection.
+    /// What this karana (half of the tithi) makes of the day, as classical muhurta practice reads it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub characteristics: Option<String>,
     /// Sanskrit name of the karana. 7 movable karanas (Bava through Naga) repeat 8 times, plus 4 fixed karanas.
@@ -19104,6 +19106,15 @@ pub struct GetDetailedPanchangResponseKarana {
     /// Karana type: Movable (repeating, generally auspicious) or Fixed (occur once per month).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub r#type: Option<String>,
+}
+/// Daily panchang interpretation
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GetDetailedPanchangResponseInterpretation {
+    /// The whole-day reading in three paragraphs: tithi, vara and nakshatra; the yoga and karana read beside the tithi, with one invitation; the local Brahma muhurta, Abhijit and Rahu kaal windows and a close.
+    pub detailed: String,
+    /// The day theme in one line, from the tithi.
+    pub summary: String,
 }
 /// Current planetary hora. Used for electional astrology and muhurta selection.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -22334,7 +22345,7 @@ pub struct GetBasicPanchangResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetBasicPanchangResponseYoga {
-    /// Characteristics and auspiciousness of this yoga for activity planning.
+    /// What this nitya yoga makes of the day, as classical muhurta practice reads it, including any hours it holds beginnings back.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub characteristics: Option<String>,
     /// Sanskrit name of the Nitya Yoga. One of 27 yogas formed by combined Sun-Moon motion, each with distinct auspiciousness.
@@ -22375,7 +22386,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetBasicPanchangResponseNakshatra {
-    /// Personality traits and behavioral tendencies when the Moon occupies this nakshatra. Useful for daily panchang readings.
+    /// What the Moon nakshatra makes of the day, as classical muhurta practice reads it: the day meaning for daily panchang readings, never a birth trait.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub characteristics: Option<String>,
     /// Presiding deity of this nakshatra from Vedic mythology. Influences spiritual qualities and karmic themes.
@@ -22397,7 +22408,7 @@ pub struct GetBasicPanchangResponseNakshatra {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetBasicPanchangResponseKarana {
-    /// Activity suitability and characteristics of this karana for muhurta selection.
+    /// What this karana (half of the tithi) makes of the day, as classical muhurta practice reads it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub characteristics: Option<String>,
     /// Sanskrit name of the karana. 7 movable karanas (Bava through Naga) repeat 8 times, plus 4 fixed karanas.
