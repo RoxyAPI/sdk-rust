@@ -6675,6 +6675,13 @@ pub fn every_enum_value() -> usize {
         );
     count
         += check::<
+            types::CalculateTransitParamsLang,
+        >(
+            &["en", "tr", "de", "es", "hi", "pt", "fr", "ru", "zh-Hans", "zh-Hant"],
+            types::CalculateTransitParamsLang::Other,
+        );
+    count
+        += check::<
             types::CalculateTransitAspectsResponseTransitPlanetsItemName,
         >(
             &[

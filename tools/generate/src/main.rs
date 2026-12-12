@@ -479,40 +479,39 @@ fn generate(spec: &Value, repository: &Path, output: &Path) -> Result<()> {
         let id = operation["operationId"]
             .as_str()
             .ok_or("missing operationId")?;
-        let parameters = operation["parameters"].as_array();
-        if let Some(parameters) = parameters.filter(|p| !p.is_empty()) {
-            let mut properties = serde_json::Map::new();
-            let mut required = Vec::new();
-            for parameter in parameters {
-                let name = parameter["name"].as_str().ok_or("parameter name missing")?;
-                if !["path", "query"].contains(
-                    &parameter["in"]
-                        .as_str()
-                        .ok_or("parameter location missing")?,
-                ) {
-                    return Err("unsupported parameter location".into());
-                }
-                let mut schema = parameter["schema"].clone();
-                if !schema.is_object() {
-                    return Err("unsupported parameter reference".into());
-                }
-                if schema.get("description").is_none()
-                    && let Some(description) = parameter.get("description")
-                {
-                    schema["description"] = description.clone();
-                }
-                if properties.insert(name.into(), schema).is_some() {
-                    return Err("parameter names collide".into());
-                }
-                if parameter["required"] == true {
-                    required.push(name);
-                }
+        // Every operation takes a params argument, so an optional parameter the API adds
+        // later is a new setter on its params type, never a new method argument (a major).
+        let mut properties = serde_json::Map::new();
+        let mut required = Vec::new();
+        for parameter in operation["parameters"].as_array().into_iter().flatten() {
+            let name = parameter["name"].as_str().ok_or("parameter name missing")?;
+            if !["path", "query"].contains(
+                &parameter["in"]
+                    .as_str()
+                    .ok_or("parameter location missing")?,
+            ) {
+                return Err("unsupported parameter location".into());
             }
-            extra_schemas.insert(
-                format!("{}Params", id.to_upper_camel_case()),
-                json!({"type":"object","description":format!("Path and query parameters of `{id}`."),"properties":properties,"required":required}),
-            );
+            let mut schema = parameter["schema"].clone();
+            if !schema.is_object() {
+                return Err("unsupported parameter reference".into());
+            }
+            if schema.get("description").is_none()
+                && let Some(description) = parameter.get("description")
+            {
+                schema["description"] = description.clone();
+            }
+            if properties.insert(name.into(), schema).is_some() {
+                return Err("parameter names collide".into());
+            }
+            if parameter["required"] == true {
+                required.push(name);
+            }
         }
+        extra_schemas.insert(
+            format!("{}Params", id.to_upper_camel_case()),
+            json!({"type":"object","description":format!("Path and query parameters of `{id}`."),"properties":properties,"required":required,"additionalProperties":false}),
+        );
         let responses = model_spec["paths"][path][method.to_lowercase()]["responses"]
             .as_object_mut()
             .ok_or("responses missing")?;
@@ -561,7 +560,6 @@ fn generate(spec: &Value, repository: &Path, output: &Path) -> Result<()> {
         if !analysis.schemas.contains_key(response) {
             return Err("response model missing".into());
         }
-        let parameters = operation["parameters"].as_array().filter(|p| !p.is_empty());
         let params_name = format!("{}Params", id.to_upper_camel_case());
         let field = |wire: &str| -> Result<String> {
             models.structs[&params_name]
@@ -577,13 +575,11 @@ fn generate(spec: &Value, repository: &Path, output: &Path) -> Result<()> {
         let mut arguments = Vec::new();
         let mut call_arguments = Vec::new();
         let mut decode = String::new();
-        if parameters.is_some() {
-            arguments.push(format!("params: &types::{params_name}"));
-            decode.push_str(&format!(
-                "let params: roxyapi::types::{params_name} = serde_json::from_value(params)?;\n"
-            ));
-            call_arguments.push("&params");
-        }
+        arguments.push(format!("params: &types::{params_name}"));
+        decode.push_str(&format!(
+            "let params: roxyapi::types::{params_name} = serde_json::from_value(params)?;\n"
+        ));
+        call_arguments.push("&params");
         if let Some(body_name) = body_name {
             arguments.push(format!("body: &types::{body_name}"));
             decode.push_str(&format!(
@@ -605,10 +601,16 @@ fn generate(spec: &Value, repository: &Path, output: &Path) -> Result<()> {
             format!("`{method} {path}`"),
         ]);
         code.push_str(&format!(
-            "pub async fn {name}(&self{}{}) -> Result<types::{response}, crate::Error> {{\n",
-            if arguments.is_empty() { "" } else { ", " },
+            "pub async fn {name}(&self, {}) -> Result<types::{response}, crate::Error> {{\n",
             arguments.join(", ")
         ));
+        if operation["parameters"]
+            .as_array()
+            .is_none_or(|parameters| parameters.is_empty())
+        {
+            // Reserved for parameters the API adds later; the name stays readable in rustdoc.
+            code.push_str("let _ = params;\n");
+        }
         let mut segments = Vec::new();
         for part in path.split('/').filter(|p| !p.is_empty()) {
             if let Some(parameter) = path_parameter(part)? {
@@ -624,7 +626,7 @@ fn generate(spec: &Value, repository: &Path, output: &Path) -> Result<()> {
             "let request = self.0.request(reqwest::Method::{method}, &[{}])?;\n",
             segments.join(", ")
         ));
-        for parameter in parameters.into_iter().flatten() {
+        for parameter in operation["parameters"].as_array().into_iter().flatten() {
             if parameter["in"] != "query" {
                 continue;
             }
@@ -644,11 +646,9 @@ fn generate(spec: &Value, repository: &Path, output: &Path) -> Result<()> {
         code.push_str("self.0.send(request).await\n}\n");
         groups.entry(group.clone()).or_default().push(code);
         walker.push_str(&format!("{id:?}=>{name}(client,params,body),\n"));
-        let unused = |used: bool| if used { "" } else { "_" };
         operations.push_str(&format!(
-            "fn {name}(client: &roxyapi::Roxy, {}params: serde_json::Value, {}body: serde_json::Value) -> Call<'_> {{ Box::pin(async move {{ {decode} let result=client.{group_ident}().{name}({}).await?; Ok(serde_json::to_value(result)?) }}) }}\n",
-            unused(parameters.is_some()),
-            unused(body_name.is_some()),
+            "fn {name}(client: &roxyapi::Roxy, params: serde_json::Value, {}body: serde_json::Value) -> Call<'_> {{ Box::pin(async move {{ {decode} let result=client.{group_ident}().{name}({}).await?; Ok(serde_json::to_value(result)?) }}) }}\n",
+            if body_name.is_some() { "" } else { "_" },
             call_arguments.join(",")
         ));
         signatures.entry(group).or_default().push(format!(
@@ -1099,6 +1099,53 @@ fn main() {}
         ]}});
         let region = errors_region(&spec);
         assert!(region.ends_with("| 400 | `b` | One \\| two. |\n| Any | `a` | Fallback. |"));
+    }
+    #[test]
+    fn an_added_optional_parameter_keeps_the_method_signature() {
+        let repository =
+            std::env::temp_dir().join(format!("roxyapi-codegen-{}", std::process::id()));
+        let docs = "<!-- BEGIN:DOMAINS --><!-- END:DOMAINS --><!-- BEGIN:LANGS --><!-- END:LANGS --><!-- BEGIN:ERRORS --><!-- END:ERRORS --><!-- BEGIN:COMMON_CALLS --><!-- END:COMMON_CALLS -->";
+        fs::create_dir_all(repository.join("examples")).unwrap();
+        fs::write(
+            repository.join("examples/common_calls.rs"),
+            "/// Fixture.\nasync fn fixture() {}\n",
+        )
+        .unwrap();
+        fs::write(repository.join("examples/quickstart.rs"), "").unwrap();
+        fs::write(
+            repository.join("README.md"),
+            format!("{docs}<!-- BEGIN:QUICKSTART --><!-- END:QUICKSTART -->"),
+        )
+        .unwrap();
+        fs::write(
+            repository.join("AGENTS.md"),
+            format!("{docs}<!-- BEGIN:METHODS --><!-- END:METHODS -->"),
+        )
+        .unwrap();
+        let emit = |spec: &Value| {
+            let output = repository.join("out");
+            generate(spec, &repository, &output).unwrap();
+            let read = |file: &str| fs::read_to_string(output.join(file)).unwrap();
+            (
+                read("src/generated/operations.rs"),
+                read("src/generated/types.rs"),
+            )
+        };
+        let signature = |operations: &str| {
+            let start = operations.find("pub async fn get_fixture").unwrap();
+            operations[start..start + operations[start..].find('{').unwrap()].to_string()
+        };
+        let mut spec = operation_fixture();
+        let (before, types) = emit(&spec);
+        assert!(signature(&before).contains("params: &types::GetFixtureParams"));
+        assert!(types.contains("pub fn new() -> Self"));
+        spec["paths"]["/fixture"]["get"]["parameters"] =
+            json!([{"name":"lang","in":"query","schema":{"type":"string","enum":["en","de"]}}]);
+        let (after, types) = emit(&spec);
+        fs::remove_dir_all(&repository).unwrap();
+        assert_eq!(signature(&before), signature(&after));
+        assert!(types.contains("pub fn new() -> Self"));
+        assert!(types.contains("pub fn with_lang("));
     }
     #[test]
     fn reference_links_prefer_tag_documentation() {

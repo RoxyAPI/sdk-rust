@@ -209,6 +209,9 @@ pub struct YearlyForecastReportRequest {
     /// Whether the report carries its written readings. false keeps the charts, tables and key figures and leaves out every interpretation, for a chart-only report at the same cost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readings: Option<bool>,
+    /// The saveToken an earlier response returned. Send it with the same request in another format within 30 minutes, for example the PDF of a report just shown as HTML, and that call is not billed. An expired token, or one for a different request, bills as usual.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// Birth time in 24-hour HH:MM:SS format. Pins the exact natal Sun position that defines the solar return moment.
     pub time: String,
     /// IANA name (e.g. "America/New_York", "Europe/London", "UTC"), decimal hours (e.g. -5 for EST, 1 for CET), or a fixed UTC offset (e.g. "-05:00", "+01:00", "-06:20:19"). Prefer the IANA name: it is resolved to the offset in force at the birth date and time, historical daylight-saving rules included, while a fixed offset or decimal is taken literally and will be wrong if it does not match the daylight-saving state at that moment. On a transition day a time in the repeated hour is read as its first occurrence and a time in the skipped hour is moved forward past the gap. Before standard time an IANA name reads the local mean time of its reference city, so a birth recorded in local mean time at the birthplace sends that offset: decimal hours equal to the longitude divided by 15 (-6.33876 at 95.0814 W) or the same to the second as "-06:20:19". Invalid timezones return 400 with a validation error.
@@ -551,7 +554,7 @@ pub struct TransitsResponseSummary {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct TransitsResponseInterpretation {
-    /// The whole sky read as one piece in short paragraphs: the long season set by the slow bodies, the transits easing the way, the nearer ones and the Moon of the day, drawn from every aspect found.
+    /// The whole sky read as one piece in short paragraphs: the long season set by the slow bodies, the transits easing the way, the nearer ones and the Moon of the day, drawn from every aspect found. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub detailed: String,
     /// The leading transit of the moment in one or two sentences.
     pub summary: String,
@@ -597,7 +600,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct TransitsRequestNatalChart {
-    /// Date in YYYY-MM-DD format. A single-digit month or day is accepted and zero-padded (2026-3-5 becomes 2026-03-05). Impossible calendar dates are rejected. Calculations that read planetary positions support 1550-01-02 to 2650-01-22; outside that span they answer 400 with code date_out_of_range, and a calculation that reads a window around the date (a sunrise search, a run of days) may answer the same 400 for a date within a few days of either end.
+    /// Date in YYYY-MM-DD format. A single-digit month or day is accepted and zero-padded (2026-3-5 becomes 2026-03-05). Impossible calendar dates are rejected. Calculations that read planetary positions support 1550-01-02 to 2650-01-22; outside that span they answer 400 with code date_out_of_range, and a calculation that reads a window around the date (a sunrise search, a run of days, the stay of a planet in its sign) may answer the same 400 for a date near either end.
     pub date: String,
     /// Natal birth latitude in decimal degrees, positive north. Sets the local sidereal time behind the natal Ascendant and house cusps that the transits are measured against.
     pub latitude: f64,
@@ -637,6 +640,9 @@ pub struct TarotReportRequest {
     /// Whether the report carries its written readings. false keeps the charts, tables and key figures and leaves out every interpretation, for a chart-only report at the same cost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readings: Option<bool>,
+    /// The saveToken an earlier response returned. Send it with the same request in another format within 30 minutes, for example the PDF of a report just shown as HTML, and that call is not billed. An expired token, or one for a different request, bills as usual.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// Optional seed for a reproducible draw: the same seed and spread always produce the same report. Omit for a random draw; the report prints the seed it used.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
@@ -758,6 +764,9 @@ pub struct SynastryReportRequest {
     /// Whether the report carries its written readings. false keeps the charts, tables and key figures and leaves out every interpretation, for a chart-only report at the same cost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readings: Option<bool>,
+    /// The saveToken an earlier response returned. Send it with the same request in another format within 30 minutes, for example the PDF of a report just shown as HTML, and that call is not billed. An expired token, or one for a different request, bills as usual.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
 }
 /// The `person2` value.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -938,7 +947,7 @@ pub struct SolarArcResponse {
     /// The solar arc in degrees: the secondary-progressed Sun longitude minus the natal Sun longitude. Approximately one degree per year of life. Every natal point is advanced by exactly this arc.
     #[serde(rename = "solarArc")]
     pub solar_arc: f64,
-    /// Short overview of the directed chart for previews and report intros. Localized to the requested language.
+    /// The whole solar arc reading for the target date, in the requested language: the arc, up to two directed points within one degree of a conjunction, opposition or square to a natal point (about a year of timing), and one invitation.
     pub summary: String,
     /// Echo of the date the chart was directed to.
     #[serde(rename = "targetDate")]
@@ -953,7 +962,7 @@ pub struct SolarArcResponseDirectedItem {
     /// Absolute tropical ecliptic longitude after directing, in degrees (0 to 360). Equals the natal longitude plus the solar arc, normalized to a full circle.
     #[serde(rename = "directedLongitude")]
     pub directed_longitude: f64,
-    /// Plain language meaning of this directed point, suitable for chart reports and AI agents. Localized to the requested language.
+    /// Reading of this directed point in its sign for the target date, in the requested language, and the natal point it meets when it forms one of the contacts the summary names.
     pub interpretation: String,
     /// Name of the directed point, covering the planets and the two angles, the Ascendant and the Midheaven, alike. Always English, whatever the lang parameter says, so it stays safe to compare against in code. Use nameLocalized for anything a reader sees.
     pub name: String,
@@ -1331,7 +1340,7 @@ pub struct SearchCitiesResponseCitiesItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct SadhesatiResponse {
-    /// Human-readable Sadhesati analysis with current Saturn transit phase relative to natal Moon
+    /// The Sade Sati reading: the phase and natal Moon sign named once, then the phase and the Moon sign read for this birth; when absent, the sign Saturn holds counted from the Moon
     pub description: String,
     /// Sadhesati effects by transit phase with general and phase-specific impacts
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1340,7 +1349,7 @@ pub struct SadhesatiResponse {
     pub frame: SadhesatiResponseFrame,
     /// Whether Sade Sati is currently active, Saturn transiting 12th, 1st, or 2nd house from natal Moon
     pub present: bool,
-    /// Traditional Vedic remedies for Shani Sade Sati including Shani mantras, donations, and worship
+    /// Eight practices tradition names for Shani Sade Sati, one sentence each: Shani mantras and hymns, giving, service and steady routine
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remedies: Option<Vec<String>>,
     /// Sadhesati intensity: Moderate for Rising/Setting phases, Severe for Peak phase (Saturn over natal Moon)
@@ -1372,7 +1381,7 @@ pub struct SadhesatiResponseFrame {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct SadhesatiResponseEffects {
-    /// Overall impact of Saturn transit during Sade Sati period
+    /// How the natal Moon sign meets the whole Sade Sati period, one sentence
     pub general: String,
     /// Phase-specific effects for the current Sadhesati stage (Rising/Peak/Setting)
     pub phases: SadhesatiResponseEffectsPhases,
@@ -1697,7 +1706,7 @@ pub type RashiListResponse = Vec<RashiListResponseItem>;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct RashiListResponseItem {
-    /// Key personality traits and behavioral tendencies of natives born under this rashi.
+    /// What the rashi traditionally signifies: its quality (movable, fixed or dual), element and ruling graha, and its themes in classical Jyotish texts.
     pub characteristics: String,
     /// Approximate sidereal date range when the Sun transits this rashi.
     #[serde(rename = "dateRange")]
@@ -1733,7 +1742,7 @@ pub struct ProgressionsResponse {
     /// UTC calendar date of the progressed moment, the ephemeris day whose real positions stand in for the target date. One day after birth per year of elapsed life.
     #[serde(rename = "progressedDate")]
     pub progressed_date: String,
-    /// Short overview of the progressed chart led by the progressed Sun and Moon. Localized to the requested language.
+    /// The whole progressed reading for the target date, in the requested language: the progressed Sun and Moon signs, the progressed lunation phase (eight phases of the Sun to Moon angle), the bodies that changed sign since birth, the month the progressed Moon next changes sign, and one invitation.
     pub summary: String,
     /// The requested date the chart was progressed to.
     #[serde(rename = "targetDate")]
@@ -1747,7 +1756,7 @@ pub struct ProgressionsResponsePlanetsItem {
     pub degree: f64,
     /// Natal house (1 to 12) the progressed body occupies, read against the natal cusps in the requested houseSystem, the same house number POST /natal-chart gives a body at this longitude. Natal houses are the standard frame for reading progressed planets, the progressed Moon through the houses above all.
     pub house: i64,
-    /// Plain language meaning of this progressed body in its sign, suitable for chart reports and AI agents. Localized to the requested language.
+    /// Reading of this progressed body in its sign for the target date, in the requested language: what the placement emphasizes, then when they hold whether it left its natal sign or went back into the one before it, whether it turned retrograde or direct since birth, and the natal house area it works through (Sun to Mars).
     pub interpretation: String,
     /// Whether the body is retrograde at the progressed instant, true when the daily speed is negative.
     #[serde(rename = "isRetrograde")]
@@ -2006,21 +2015,21 @@ pub struct PlanetaryPositionsResponseAdditionalProperty {
     pub nakshatra: PlanetaryPositionsResponseAdditionalPropertyNakshatra,
     /// Zodiac sign (rashi) the planet occupies. One of 12 Vedic rashis from Aries to Pisces.
     pub rashi: String,
-    /// Vedic zodiac sign (rashi) details including Sanskrit name, symbol, elemental energy, and personality characteristics. Present when interpretation data is available.
+    /// Vedic zodiac sign (rashi) details including Sanskrit name, symbol, governing Aditya, and traditional significations. Present when interpretation data is available.
     #[serde(rename = "rashiDetails", skip_serializing_if = "Option::is_none")]
     pub rashi_details: Option<PlanetaryPositionsResponseAdditionalPropertyRashiDetails>,
     /// Every other key of the object, by name.
     #[serde(flatten)]
     pub additional_properties: std::collections::BTreeMap<String, serde_json::Value>,
 }
-/// Vedic zodiac sign (rashi) details including Sanskrit name, symbol, elemental energy, and personality characteristics. Present when interpretation data is available.
+/// Vedic zodiac sign (rashi) details including Sanskrit name, symbol, governing Aditya, and traditional significations. Present when interpretation data is available.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct PlanetaryPositionsResponseAdditionalPropertyRashiDetails {
-    /// Key personality traits and behavioral tendencies of this zodiac sign in Vedic astrology.
+    /// What the rashi traditionally signifies: its quality (movable, fixed or dual), element and ruling graha, and its themes in classical Jyotish texts. The same catalogue text for any graha in this rashi.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub characteristics: Option<String>,
-    /// Elemental and gender classification of the rashi (Masculine/Feminine, Fire/Earth/Air/Water).
+    /// Aditya (solar deity) governing this rashi in Vedic tradition.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub energy: Option<String>,
     /// Traditional symbol representing this zodiac sign.
@@ -2034,7 +2043,7 @@ pub struct PlanetaryPositionsResponseAdditionalPropertyRashiDetails {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct PlanetaryPositionsResponseAdditionalPropertyNakshatra {
-    /// Personality traits and behavioral tendencies when a planet occupies this nakshatra. Used for character analysis and prediction.
+    /// What the nakshatra traditionally signifies: the meaning of its name, its deity and symbol, its themes in classical Jyotish texts and its muhurta class (light, soft, sharp, fierce, fixed, movable or mixed). The same catalogue text for any graha in this nakshatra.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub characteristics: Option<String>,
     /// Presiding deity of the nakshatra from Vedic mythology. Influences the spiritual quality and karmic themes of the planet placement.
@@ -2331,6 +2340,9 @@ pub struct NumerologyReportRequest {
     /// Whether the report carries its written readings. false keeps the charts, tables and key figures and leaves out every interpretation, for a chart-only report at the same cost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readings: Option<bool>,
+    /// The saveToken an earlier response returned. Send it with the same request in another format within 30 minutes, for example the PDF of a report just shown as HTML, and that call is not billed. An expired token, or one for a different request, bills as usual.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// Date to read the chart on, in YYYY-MM-DD format, in the years 100 to 2100, on or after the birth date. Send the local date of the user for an exact answer: it sets maturityStatus.currentAge and isActive, the Personal Month, and the Personal Year when currentYear is absent. Defaults to today (UTC).
     #[serde(rename = "targetDate", skip_serializing_if = "Option::is_none")]
     pub target_date: Option<String>,
@@ -2641,6 +2653,9 @@ pub struct NatalReportRequest {
     /// Whether the report carries its written readings. false keeps the charts, tables and key figures and leaves out every interpretation, for a chart-only report at the same cost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readings: Option<bool>,
+    /// The saveToken an earlier response returned. Send it with the same request in another format within 30 minutes, for example the PDF of a report just shown as HTML, and that call is not billed. An expired token, or one for a different request, bills as usual.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// Birth time in 24-hour HH:MM:SS format. Determines the Ascendant (rising sign) and house cusps. Use 12:00:00 if unknown.
     pub time: String,
     /// Timezone: an IANA name (e.g. "America/New_York", "Europe/London", or `cities[0].timezone` from /location/search) or decimal hours from UTC (e.g. -5 for EST, 5.5 for IST). An IANA name is resolved to the offset in force at the given date and time.
@@ -3049,7 +3064,7 @@ pub struct NatalChartResponseInterpretation {
     pub home: String,
     /// Relationships chapter connecting the seventh-house ruler and occupants with the Venus-Mars relationship.
     pub love: String,
-    /// Whole-chart natal reading connecting the Sun, Moon, Ascendant, central signature and the tension that shapes their expression.
+    /// Whole-chart natal reading connecting the Sun, Moon, Ascendant, central signature and the tension that shapes their expression. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub opening: String,
 }
 /// One entry of `houses`.
@@ -3218,7 +3233,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct NakshatraResponse {
-    /// Personality traits, behavioral tendencies, and life themes for natives born under this nakshatra.
+    /// What the nakshatra traditionally signifies: the meaning of its name, its deity and symbol, its themes in classical Jyotish texts and its muhurta class (light, soft, sharp, fierce, fixed, movable or mixed).
     pub characteristics: String,
     /// Presiding deity of the nakshatra. Influences the spiritual qualities and mythology associated with natives.
     pub deity: String,
@@ -3241,11 +3256,11 @@ pub struct NakshatraResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct NakshatraResponseRemedies {
-    /// Recommended gemstones aligned with the ruling planet of this nakshatra.
+    /// The navaratna gem of the graha that rules this nakshatra.
     pub gemstones: String,
-    /// Recommended mantras for this nakshatra to enhance positive qualities.
+    /// The presiding deity to whom tradition addresses the mantras of this nakshatra.
     pub mantras: String,
-    /// Spiritual practices and daily rituals beneficial for natives of this nakshatra.
+    /// What muhurta texts favor or set aside on days when the Moon is in this nakshatra, by its muhurta class.
     pub rituals: String,
 }
 /// Response body of `listNakshatras`.
@@ -3254,7 +3269,7 @@ pub type NakshatraListResponse = Vec<NakshatraListResponseItem>;
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct NakshatraListResponseItem {
-    /// Personality traits, behavioral tendencies, and life themes for natives born under this nakshatra.
+    /// What the nakshatra traditionally signifies: the meaning of its name, its deity and symbol, its themes in classical Jyotish texts and its muhurta class (light, soft, sharp, fierce, fixed, movable or mixed).
     pub characteristics: String,
     /// Presiding deity of the nakshatra. Influences the spiritual qualities and mythology associated with natives.
     pub deity: String,
@@ -3277,11 +3292,11 @@ pub struct NakshatraListResponseItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct NakshatraListResponseItemRemedies {
-    /// Recommended gemstones aligned with the ruling planet of this nakshatra.
+    /// The navaratna gem of the graha that rules this nakshatra.
     pub gemstones: String,
-    /// Recommended mantras for this nakshatra to enhance positive qualities.
+    /// The presiding deity to whom tradition addresses the mantras of this nakshatra.
     pub mantras: String,
-    /// Spiritual practices and daily rituals beneficial for natives of this nakshatra.
+    /// What muhurta texts favor or set aside on days when the Moon is in this nakshatra, by its muhurta class.
     pub rituals: String,
 }
 /// Request body of `generateMatchmakingReport`.
@@ -3310,6 +3325,9 @@ pub struct MatchmakingReportRequest {
     /// Whether the report carries its written readings. false keeps the charts, tables and key figures and leaves out every interpretation, for a chart-only report at the same cost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readings: Option<bool>,
+    /// The saveToken an earlier response returned. Send it with the same request in another format within 30 minutes, for example the PDF of a report just shown as HTML, and that call is not billed. An expired token, or one for a different request, bills as usual.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
 }
 /// Birth data of the second person (typically the girl/bride in traditional Ashtakoot matching). Moon nakshatra compared against person 1 across all 8 kootas.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -3459,7 +3477,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct ManglikResponse {
-    /// Human-readable Manglik dosha analysis with Mars house placement
+    /// The Manglik reading, present or absent: Mars, its house and grade named once, then what tradition reads in that house, written for this birth
     pub description: String,
     /// Manglik dosha effects on marriage, personality, and relationships
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3471,7 +3489,7 @@ pub struct ManglikResponse {
     pub frame: ManglikResponseFrame,
     /// Whether Manglik dosha (Kuja dosha) is present based on Mars placement from Lagna
     pub present: bool,
-    /// Traditional Vedic remedies for Manglik dosha mitigation based on severity level
+    /// Practices tradition names for Manglik dosha, one sentence each: 4 for Mild, 5 for Moderate and Severe
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remedies: Option<Vec<String>>,
     /// Manglik dosha intensity, Mild (houses 2, 12), Moderate (houses 4, 7), Severe (houses 1, 8)
@@ -3500,13 +3518,13 @@ pub struct ManglikResponseFrame {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct ManglikResponseEffects {
-    /// Impact of Manglik dosha on marriage and marital harmony
+    /// How tradition reads married life with Mars in this house, one sentence
     pub marriage: String,
-    /// Influence on temperament and behavioral traits
+    /// The temperament this Mars house brings, one sentence
     pub personality: String,
-    /// Impact on interpersonal and spousal relationships
+    /// How this Mars house shows with friends, family and colleagues, one sentence
     pub relationships: String,
-    /// Age-related intensity and Mars maturity effects
+    /// The traditional easing at age 28, read for this house: ahead of you before the 28th birthday, already applying from it, one sentence
     pub timing: String,
 }
 /// Request body of `checkManglikDosha`.
@@ -6583,7 +6601,7 @@ pub struct LilithResponse {
     pub house_system: LilithResponseHouseSystem,
     /// Both Black Moon Lilith variants, the mean lunar apogee first and the true (osculating) apogee second.
     pub lilith: Vec<LilithResponseLilithItem>,
-    /// Short overview of both variants for previews and report intros.
+    /// Whole-chart lead for previews and report intros: what Black Moon Lilith stands for and where the mean apogee sits, then, when Lilith sits in the first or tenth house, what that adds.
     pub summary: String,
 }
 /// One entry of `lilith`.
@@ -6594,7 +6612,7 @@ pub struct LilithResponseLilithItem {
     pub degree: f64,
     /// House placement (1 to 12) in the selected house system, the area of life where the Lilith theme plays out.
     pub house: i64,
-    /// Plain language meaning of this Lilith variant in its sign, suitable for chart reports and AI agents. Localized to the requested language.
+    /// Plain language reading for chart reports and AI agents, localized to the requested language. The mean entry reads Black Moon Lilith by its sign and house: how your independence and refusal to be tamed find a voice, and the area of life where they surface. The true entry reads what the true apogee adds: the same placement confirmed, another house, or another sign beside the mean one. Dealt by the birth, so one chart always reads the same text.
     pub interpretation: String,
     /// Whether the apogee is moving backward. Always false for the mean apogee; the true apogee turns retrograde when the osculating ellipse swings the apogee direction backward.
     #[serde(rename = "isRetrograde")]
@@ -6721,6 +6739,9 @@ pub struct KundliReportRequest {
     /// Whether the report carries its written readings. false keeps the charts, tables and key figures and leaves out every interpretation, for a chart-only report at the same cost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readings: Option<bool>,
+    /// The saveToken an earlier response returned. Send it with the same request in another format within 30 minutes, for example the PDF of a report just shown as HTML, and that call is not billed. An expired token, or one for a different request, bills as usual.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// Birth time in 24-hour HH:MM:SS format. Time is CRITICAL for Lagna (Ascendant) calculation and house divisions. It changes every two hours roughly. Even minutes matter for accurate nakshatra pada and divisional chart (D9, D10) calculations. Without exact time, Lagna and house-based predictions will be incorrect.
     pub time: String,
     /// Timezone: an IANA name (e.g. "America/New_York", "Europe/London", or `cities[0].timezone` from /location/search) or decimal hours from UTC (e.g. -5 for EST, 5.5 for IST). An IANA name is resolved to the offset in force at the given date and time. Defaults to 5.5.
@@ -6833,7 +6854,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KalsarpaResponse {
-    /// Human-readable Kalsarpa dosha analysis with Rahu-Ketu axis details
+    /// The Kalsarpa reading: when present, the type and the Rahu and Ketu houses named once, then the axis read for this birth; when absent, the planets outside the arc named
     pub description: String,
     /// Kalsarpa dosha effects on career, health, mindset, and relationships
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -6842,7 +6863,7 @@ pub struct KalsarpaResponse {
     pub frame: KalsarpaResponseFrame,
     /// Whether Kalsarpa dosha (Kalsarpa yoga) is present, all planets hemmed between Rahu-Ketu axis
     pub present: bool,
-    /// Traditional Vedic remedies for Kalsarpa dosha including puja, mantras, and spiritual practices
+    /// Eight practices tradition names for Kalsarpa dosha, one sentence each: mantras, Shiva worship, Nag Panchami, temple puja and giving
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remedies: Option<Vec<String>>,
     /// Kalsarpa dosha intensity; every present Kalsarpa reads Moderate
@@ -6874,17 +6895,17 @@ pub struct KalsarpaResponseFrame {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct KalsarpaResponseEffects {
-    /// Impact on professional growth and career progress
+    /// Work that suits the axis of this Kalsarpa type, read from the house of Rahu
     pub career: String,
-    /// When Kalsarpa effects are most active in Vimshottari dasha
+    /// When tradition reads the pattern as most active in the Vimshottari dasha sequence
     pub duration: String,
-    /// Classical counsel on routine and care
+    /// What tradition advises attending to: routine, rest and pace
     pub health: String,
-    /// Psychological and emotional effects
+    /// The inner life of this axis
     pub mindset: String,
-    /// Potential spiritual and personal growth benefits
+    /// The strength tradition credits to this Kalsarpa type
     pub positive: String,
-    /// Impact on family bonds and personal relationships
+    /// How the axis of this Kalsarpa type shows in close bonds
     pub relationships: String,
 }
 /// Request body of `checkKalsarpaDosha`.
@@ -8938,6 +8959,9 @@ pub struct HumanDesignReportRequest {
     /// Whether the report carries its written readings. false keeps the charts, tables and key figures and leaves out every interpretation, for a chart-only report at the same cost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readings: Option<bool>,
+    /// The saveToken an earlier response returned. Send it with the same request in another format within 30 minutes, for example the PDF of a report just shown as HTML, and that call is not billed. An expired token, or one for a different request, bills as usual.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// Birth time in 24-hour HH:MM:SS format. Precision matters: the profile lines and gate boundaries shift with the exact minute of birth.
     pub time: String,
     /// IANA name (e.g. "America/New_York", "Europe/London", "UTC"), decimal hours (e.g. -5 for EST, 1 for CET), or a fixed UTC offset (e.g. "-05:00", "+01:00", "-06:20:19"). Prefer the IANA name: it is resolved to the offset in force at the birth date and time, historical daylight-saving rules included, while a fixed offset or decimal is taken literally and will be wrong if it does not match the daylight-saving state at that moment. On a transition day a time in the repeated hour is read as its first occurrence and a time in the skipped hour is moved forward past the gap. Before standard time an IANA name reads the local mean time of its reference city, so a birth recorded in local mean time at the birthplace sends that offset: decimal hours equal to the longitude divided by 15 (-6.33876 at 95.0814 W) or the same to the second as "-06:20:19". Invalid timezones return 400 with a validation error.
@@ -9384,7 +9408,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetZodiacCompatibilityResponse {
-    /// The one thing worth doing differently, specific to this relation rather than generic relationship guidance.
+    /// One invitation for the pair, specific to the branch relation rather than generic relationship guidance.
     pub advice: String,
     /// Where the pair is most likely to grind, drawn from each sign own weaknesses. Difficult relations contribute from both signs; the rest from the first.
     pub frictions: Vec<String>,
@@ -9417,7 +9441,7 @@ pub struct GetZodiacCompatibilityResponse {
     pub signs: GetZodiacCompatibilityResponseSigns,
     /// What the pair has going for it, drawn from what each sign does well. Favourable relations contribute from both signs; the rest from the first.
     pub strengths: Vec<String>,
-    /// Composed reading of the pair. The branch relation supplies the shape and the two temperaments supply the substance, so the reading is specific to this pair without being authored for it.
+    /// The pair read in the second person to the first sign: the branch relation, the combined phase for a trine, and what each sign brings. Swapping the signs reads another text; the same pair reads the same text on every call.
     pub summary: String,
     /// Coarse band the score falls in: excellent, strong, workable, challenging or difficult. Built for badges and filters that should not hard-code score thresholds.
     pub verdict: String,
@@ -10080,7 +10104,7 @@ pub struct GetYearlyHoroscopeResponse {
     pub best_periods: GetYearlyHoroscopeResponseBestPeriods,
     /// Yearly career and professional outlook, read into the whole-sign houses of this sign. It opens on the event of the year that most reaches career, work and reputation, dated, or on a quiet year a standing planet, naming the bodies, the aspect and the life area and what it stirs, then a human situation of this topic with a way through it, a conditional with a few options, and a close; the topic named in focus opens on the same event as column. Every named event is in events, with each participant sign and whole-sign house in placements at the event time. This section reads whichever participant house carries career, work and reputation; the aggregate event house remains the leading body house. Typically 35 to 90 words. Render it alone for a single-topic page, or alongside the other five sections for a general reading; column is a separate piece of its own. Deterministic: the same sign and period always returns the same text.
     pub career: String,
-    /// The full column for this period, ready to run as one piece, its paragraphs, where it has more than one, separated by a blank line. Names the events driving it and the dates they fall on, read into the whole-sign houses of this sign. Typically 190 to 320 words. The six section fields each open on an event or standing planet of their own read through their life area, the one named in focus on the lead of this column, so render either shape and never both. Deterministic: the same sign and period always returns the same column.
+    /// The full column for this period, ready to run as one piece. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n). Names the events driving it and the dates they fall on, read into the whole-sign houses of this sign. Typically 190 to 320 words. The six section fields each open on an event or standing planet of their own read through their life area, the one named in focus on the lead of this column, so render either shape and never both. Deterministic: the same sign and period always returns the same column.
     pub column: String,
     /// Three zodiac signs most in tune with this sign this year, best first. Read from the real sky of the period, so the list moves with the transits instead of repeating a fixed table, and every pick can be traced in positions\[\]. On a quiet sky it settles on the classic element partners. For the fixed sign-to-sign pairing, read compatibleSigns from the signs endpoint.
     #[serde(rename = "compatibleSigns")]
@@ -10421,7 +10445,7 @@ pub struct GetWeeklyHoroscopeResponse {
     pub advice: String,
     /// Weekly career and professional outlook, read into the whole-sign houses of this sign. It opens on the event of the week that most reaches career, work and reputation, dated by its day, or on a quiet week a standing planet, naming the bodies, the aspect and the life area and what it stirs, then a human situation of this topic with a way through it, a conditional with a few options, and a close; the topic named in focus opens on the same event as column. Every named event is in events, with each participant sign and whole-sign house in placements at the event time. This section reads whichever participant house carries career, work and reputation; the aggregate event house remains the leading body house. Typically 120 to 160 words. Render it alone for a single-topic page, or alongside the other five sections for a general reading; column is a separate piece of its own. Deterministic: the same sign and period always returns the same text.
     pub career: String,
-    /// The full column for this period, ready to run as one piece, its paragraphs, where it has more than one, separated by a blank line. Names the events driving it and the dates they fall on, read into the whole-sign houses of this sign. Typically 120 to 160 words. The six section fields each open on an event or standing planet of their own read through their life area, the one named in focus on the lead of this column, so render either shape and never both. Deterministic: the same sign and period always returns the same column.
+    /// The full column for this period, ready to run as one piece. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n). Names the events driving it and the dates they fall on, read into the whole-sign houses of this sign. Typically 120 to 160 words. The six section fields each open on an event or standing planet of their own read through their life area, the one named in focus on the lead of this column, so render either shape and never both. Deterministic: the same sign and period always returns the same column.
     pub column: String,
     /// Three zodiac signs most in tune with this sign this week, best first. Read from the real sky of the period, so the list moves with the transits instead of repeating a fixed table, and every pick can be traced in positions\[\]. On a quiet sky it settles on the classic element partners. For the fixed sign-to-sign pairing, read compatibleSigns from the signs endpoint.
     #[serde(rename = "compatibleSigns")]
@@ -15791,20 +15815,20 @@ string_enum! {
 pub struct GetMonthlyHoroscopeResponse {
     /// The single actionable takeaway of the period. It opens on the event of the month that most reaches travel, belief, conversation and daily learning, or on a quiet month a standing planet, naming the bodies, the aspect and the life area, then a situation with a way through it, a conditional with a few options, and a close, in the shape of the five fields beside it. Deterministic: the same sign and period always returns the same text.
     pub advice: String,
-    /// Monthly career and professional outlook, read into the whole-sign houses of this sign. It opens on the event of the month that most reaches career, work and reputation, dated, or on a quiet month a standing planet, naming the bodies, the aspect and the life area and what it stirs, then a human situation of this topic with a way through it, a conditional with a few options, and a close; the topic named in focus opens on the same event as column. Every named event is in events, with each participant sign and whole-sign house in placements at the event time. This section reads whichever participant house carries career, work and reputation; the aggregate event house remains the leading body house. Typically 35 to 90 words. Render it alone for a single-topic page, or alongside the other five sections for a general reading; column is a separate piece of its own. Deterministic: the same sign and period always returns the same text.
+    /// Monthly career and professional outlook, read into the whole-sign houses of this sign. It opens on the event of the month that most reaches career, work and reputation, dated, or on a quiet month a standing planet, naming the bodies, the aspect and the life area and what it stirs, then a human situation of this topic with a way through it, a conditional with a few options, and a close; the topic named in focus opens on the same event as column. Every named event is in events, with each participant sign and whole-sign house in placements at the event time. This section reads whichever participant house carries career, work and reputation; the aggregate event house remains the leading body house. Typically 50 to 90 words. Render it alone for a single-topic page, or alongside the other five sections for a general reading; column is a separate piece of its own. Deterministic: the same sign and period always returns the same text.
     pub career: String,
-    /// The full column for this period, ready to run as one piece, its paragraphs, where it has more than one, separated by a blank line. Names the events driving it and the dates they fall on, read into the whole-sign houses of this sign. Typically 180 to 250 words. The six section fields each open on an event or standing planet of their own read through their life area, the one named in focus on the lead of this column, so render either shape and never both. Deterministic: the same sign and period always returns the same column.
+    /// The full column for this period, ready to run as one piece. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n). Names the events driving it and the dates they fall on, read into the whole-sign houses of this sign. Typically 180 to 250 words. The six section fields each open on an event or standing planet of their own read through their life area, the one named in focus on the lead of this column, so render either shape and never both. Deterministic: the same sign and period always returns the same column.
     pub column: String,
     /// Three zodiac signs most in tune with this sign this month, best first. Read from the real sky of the period, so the list moves with the transits instead of repeating a fixed table, and every pick can be traced in positions\[\]. On a quiet sky it settles on the classic element partners. For the fixed sign-to-sign pairing, read compatibleSigns from the signs endpoint.
     #[serde(rename = "compatibleSigns")]
     pub compatible_signs: Vec<String>,
     /// The dated astronomical events this reading is built on, earliest first. Every field in every row can be checked against an independent authority, so a column can be fact-checked before it is published. Empty on a period in which nothing exact happens, where the reading falls back to the standing positions instead.
     pub events: Vec<GetMonthlyHoroscopeResponseEventsItem>,
-    /// Monthly financial outlook and guidance, read into the whole-sign houses of this sign. It opens on the event of the month that most reaches finance, dated, or on a quiet month a standing planet, naming the bodies, the aspect and the life area and what it stirs, then a human situation of this topic with a way through it, a conditional with a few options, and a close; the topic named in focus opens on the same event as column. Every named event is in events, with each participant sign and whole-sign house in placements at the event time. This section reads whichever participant house carries finance; the aggregate event house remains the leading body house. Typically 35 to 90 words. Render it alone for a single-topic page, or alongside the other five sections for a general reading; column is a separate piece of its own. Deterministic: the same sign and period always returns the same text.
+    /// Monthly financial outlook and guidance, read into the whole-sign houses of this sign. It opens on the event of the month that most reaches finance, dated, or on a quiet month a standing planet, naming the bodies, the aspect and the life area and what it stirs, then a human situation of this topic with a way through it, a conditional with a few options, and a close; the topic named in focus opens on the same event as column. Every named event is in events, with each participant sign and whole-sign house in placements at the event time. This section reads whichever participant house carries finance; the aggregate event house remains the leading body house. Typically 50 to 90 words. Render it alone for a single-topic page, or alongside the other five sections for a general reading; column is a separate piece of its own. Deterministic: the same sign and period always returns the same text.
     pub finance: String,
     /// The topic this reading is mainly about: love, career, finance or health when the lead event falls in that life area, overview for a bigger-picture period. A machine value, canonical English in every language, so a client can route its own content on it (a related article, a product, a call to action) without parsing the prose; the topic field it names reads the same lead the column opens on.
     pub focus: GetMonthlyHoroscopeResponseFocus,
-    /// Monthly health and wellness guidance, read into the whole-sign houses of this sign. It opens on the event of the month that most reaches health, dated, or on a quiet month a standing planet, naming the bodies, the aspect and the life area and what it stirs, then a human situation of this topic with a way through it, a conditional with a few options, and a close; the topic named in focus opens on the same event as column. Every named event is in events, with each participant sign and whole-sign house in placements at the event time. This section reads whichever participant house carries health; the aggregate event house remains the leading body house. Typically 35 to 90 words. Render it alone for a single-topic page, or alongside the other five sections for a general reading; column is a separate piece of its own. Deterministic: the same sign and period always returns the same text.
+    /// Monthly health and wellness guidance, read into the whole-sign houses of this sign. It opens on the event of the month that most reaches health, dated, or on a quiet month a standing planet, naming the bodies, the aspect and the life area and what it stirs, then a human situation of this topic with a way through it, a conditional with a few options, and a close; the topic named in focus opens on the same event as column. Every named event is in events, with each participant sign and whole-sign house in placements at the event time. This section reads whichever participant house carries health; the aggregate event house remains the leading body house. Typically 50 to 90 words. Render it alone for a single-topic page, or alongside the other five sections for a general reading; column is a separate piece of its own. Deterministic: the same sign and period always returns the same text.
     pub health: String,
     /// The dates to circle this month, earliest first: every lunation and eclipse of the month, plus the headline movements the reading is built on, which are the sign changes of the slower planets and every station with the direction it turns. Each is placed in the whole-sign house it reaches for this sign. Every row is an instant the ephemeris gives, checkable against NASA JPL Horizons or the US Naval Observatory, and every row is also a row of events\[\], so the list cannot contradict the reading beside it.
     #[serde(rename = "keyDates")]
@@ -15819,7 +15843,7 @@ pub struct GetMonthlyHoroscopeResponse {
     pub lucky_numbers: Vec<f64>,
     /// Month of this forecast (YYYY-MM).
     pub month: String,
-    /// The event of the month that most reaches home, roots and the self, or on a quiet month a standing planet, written as the five topic fields are and opening on the lead of column whenever focus is overview. Typically 35 to 90 words. Join it with love, career, health and finance for a general reading built from the six sections. Deterministic: the same sign and period always returns the same text.
+    /// The event of the month that most reaches home, roots and the self, or on a quiet month a standing planet, written as the five topic fields are and opening on the lead of column whenever focus is overview. Typically 50 to 90 words. Join it with love, career, health and finance for a general reading built from the six sections. Deterministic: the same sign and period always returns the same text.
     pub overview: String,
     /// Where each of the ten bodies stands for this reading, one row per body, so every standing claim in the prose (a body in a house, until a date, retrograde until it turns direct, exalted or at home) can be checked against the response itself. It carries state only: every aspect, lunation, eclipse, ingress or station of the period is a row of events\[\]. Against events\[\], it adds the bodies that do nothing exact in the period (events\[\] names only what happens), the entry and exit of the sign each stands in (events\[\].through carries an exit only for an ingress inside the period), the instant a retrograde body turns direct, and dignity. Against activeTransits, which the daily prints as translated strings for the seven visible bodies, it adds Uranus, Neptune and Pluto, the lowercase sign and numeric house as values, the retrograde flag as a boolean, and the three instants. Where an instant appears in both keys it is the same string. Never translated.
     pub positions: Vec<GetMonthlyHoroscopeResponsePositionsItem>,
@@ -17493,7 +17517,7 @@ pub struct GetHoraResponseDayHorasItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetHoraRequest {
-    /// Date in YYYY-MM-DD format. A single-digit month or day is accepted and zero-padded (2026-3-5 becomes 2026-03-05). Impossible calendar dates are rejected. Calculations that read planetary positions support 1550-01-02 to 2650-01-22; outside that span they answer 400 with code date_out_of_range, and a calculation that reads a window around the date (a sunrise search, a run of days) may answer the same 400 for a date within a few days of either end.
+    /// Date in YYYY-MM-DD format. A single-digit month or day is accepted and zero-padded (2026-3-5 becomes 2026-03-05). Impossible calendar dates are rejected. Calculations that read planetary positions support 1550-01-02 to 2650-01-22; outside that span they answer 400 with code date_out_of_range, and a calculation that reads a window around the date (a sunrise search, a run of days, the stay of a planet in its sign) may answer the same 400 for a date near either end.
     pub date: String,
     /// Observer latitude in decimal degrees. Determines sunrise and sunset times which define day/night boundaries for muhurta calculations.
     pub latitude: f64,
@@ -19111,7 +19135,7 @@ pub struct GetDetailedPanchangResponseKarana {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetDetailedPanchangResponseInterpretation {
-    /// The whole-day reading in three paragraphs: tithi, vara and nakshatra; the yoga and karana read beside the tithi, with one invitation; the local Brahma muhurta, Abhijit and Rahu kaal windows and a close.
+    /// The whole-day reading in three paragraphs: tithi, vara and nakshatra; the yoga and karana read beside the tithi, with one invitation; the local Brahma muhurta, Abhijit and Rahu kaal windows and a close. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub detailed: String,
     /// The day theme in one line, from the tithi.
     pub summary: String,
@@ -19211,7 +19235,7 @@ pub struct GetDetailedPanchangResponseAbhijitMuhurta {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetDetailedPanchangRequest {
-    /// Date in YYYY-MM-DD format. A single-digit month or day is accepted and zero-padded (2026-3-5 becomes 2026-03-05). Impossible calendar dates are rejected. Calculations that read planetary positions support 1550-01-02 to 2650-01-22; outside that span they answer 400 with code date_out_of_range, and a calculation that reads a window around the date (a sunrise search, a run of days) may answer the same 400 for a date within a few days of either end.
+    /// Date in YYYY-MM-DD format. A single-digit month or day is accepted and zero-padded (2026-3-5 becomes 2026-03-05). Impossible calendar dates are rejected. Calculations that read planetary positions support 1550-01-02 to 2650-01-22; outside that span they answer 400 with code date_out_of_range, and a calculation that reads a window around the date (a sunrise search, a run of days, the stay of a planet in its sign) may answer the same 400 for a date near either end.
     pub date: String,
     /// Observer latitude in decimal degrees. Determines sunrise and sunset times which define day/night boundaries for muhurta calculations.
     pub latitude: f64,
@@ -19258,14 +19282,14 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetDailyZodiacReadingResponse {
-    /// The one thing worth doing differently today, drawn from the relation and from this sign own habitual weak point.
+    /// One invitation for the day, drawn from the branch relation.
     pub advice: String,
     /// The sign this reading was requested for.
     pub animal: GetDailyZodiacReadingResponseAnimal,
     /// True when the year animal is the same as the requested sign, the return of your own branch that comes round every twelve years. The tradition treats a Ben Ming Nian as a year to be deliberate in rather than one to fear, because the sign own qualities run at full strength and that cuts both ways.
     #[serde(rename = "benMingNian")]
     pub ben_ming_nian: bool,
-    /// Work guidance for the day. Clash and harm days carry the traditional cautions about signings and launches.
+    /// Work on the day, from what the day stem is to the sign: its phase and polarity against the phase of the sign, so two days of one phase read differently.
     pub career: String,
     /// Date of this reading in YYYY-MM-DD format. Echoes the date requested, or the current day in the timezone parameter when it was omitted.
     pub date: String,
@@ -19275,9 +19299,9 @@ pub struct GetDailyZodiacReadingResponse {
     /// Overall energy for this sign on this day, 1 to 10. Derived from the branch relation plus how the day phase treats the sign phase on the generating and controlling cycles, so a favourable relation in a draining phase lands lower than a favourable relation in a supporting one. Built for content widgets and visual indicators.
     #[serde(rename = "energyRating")]
     pub energy_rating: f64,
-    /// Relationship guidance for the day, specific to the branch relation.
+    /// Closeness on a day of this branch relation, written for any reader: no partner assumed.
     pub love: String,
-    /// What the day does to this sign, from the branch relation and the phase of the day stem.
+    /// The daily reading in the second person: how the day feels under its branch relation to this sign, the day animal and stem phase with the relation named, how the stem phase and its polarity stand to the phase of the sign, and what that brings forward in you. The same sign reads the same text all day, and no sentence repeats within a week.
     pub overview: String,
     /// How the day branch stands to the sign branch. One of secret-friend, trine, same, neutral, harm or clash. Exactly one applies, because no two of the conditions can hold at once. Always English so it stays safe to switch on, and the same vocabulary /zodiac/compatibility returns.
     pub relationship: String,
@@ -19293,7 +19317,7 @@ pub struct GetDailyZodiacReadingResponseYear {
     /// Animal name in the requested language, for display only. Present only when lang is set to a language other than English, since in English it would repeat its canonical partner field exactly. Never compare against this value, compare against the canonical field beside it.
     #[serde(rename = "animalLocalized", skip_serializing_if = "Option::is_none")]
     pub animal_localized: Option<String>,
-    /// One line on the year relationship, or on the Ben Ming Nian year when the year animal matches the sign.
+    /// One line naming the year animal and how it stands to the sign, or the Ben Ming Nian year when the year animal matches the sign.
     pub note: String,
     /// Sexagenary year pillar in force on this date, resolved on the lunar new year rule.
     pub pillar: String,
@@ -19308,7 +19332,7 @@ pub struct GetDailyZodiacReadingResponseDayPillar {
     pub animal: String,
     /// Earthly Branch of the day, as its pinyin identifier.
     pub branch: String,
-    /// Five Element phase of the day Heavenly Stem. Together with the sign own phase this sets the energy rating, through the classical generating and controlling cycles.
+    /// Five Element phase of the day Heavenly Stem. Together with the phase of the sign this sets the energy rating, through the classical generating and controlling cycles.
     pub element: String,
     /// Sexagenary day pillar id, Heavenly Stem then Earthly Branch. Always English pinyin.
     pub id: String,
@@ -19673,7 +19697,7 @@ pub struct GetDailyHoroscopeResponse {
     pub advice: String,
     /// Career and professional outlook, read into the whole-sign houses of this sign. It opens on the event of the day that most reaches career, work and reputation, or on a quiet day a standing planet, naming the bodies, the aspect and the life area and what it stirs, then a human situation of this topic with a way through it, a conditional with a few options, and a close; the topic named in focus opens on the same event as column. Every named event is in events, with each participant sign and whole-sign house in placements at the event time. This section reads whichever participant house carries career, work and reputation; the aggregate event house remains the leading body house. Typically 80 to 120 words. Render it alone for a single-topic page, or alongside the other five sections for a general reading; column is a separate piece of its own. Deterministic: the same sign and period always returns the same text.
     pub career: String,
-    /// The full column for this period, ready to run as one piece, its paragraphs, where it has more than one, separated by a blank line. Names the events driving it and the dates they fall on, read into the whole-sign houses of this sign. Typically 80 to 120 words. The six section fields each open on an event or standing planet of their own read through their life area, the one named in focus on the lead of this column, so render either shape and never both. Deterministic: the same sign and period always returns the same column.
+    /// The full column for this period, ready to run as one piece. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n). Names the events driving it and the dates they fall on, read into the whole-sign houses of this sign. Typically 80 to 120 words. The six section fields each open on an event or standing planet of their own read through their life area, the one named in focus on the lead of this column, so render either shape and never both. Deterministic: the same sign and period always returns the same column.
     pub column: String,
     /// Three zodiac signs most in tune with this sign today, best first. Read from the real sky of the period, so the list moves with the transits instead of repeating a fixed table, and every pick can be traced in positions\[\]. On a quiet sky it settles on the classic element partners. For the fixed sign-to-sign pairing, read compatibleSigns from the signs endpoint.
     #[serde(rename = "compatibleSigns")]
@@ -19900,7 +19924,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetDailyHexagramResponse {
-    /// Concise daily message summarizing the hexagram guidance
+    /// The daily I Ching message: the date, the hexagram in English and Chinese, and its full practical advice, ready to print as the guidance of the day.
     #[serde(rename = "dailyMessage")]
     pub daily_message: String,
     /// Date this daily hexagram is for (YYYY-MM-DD, UTC).
@@ -19979,7 +20003,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetDailyDreamSymbolResponse {
-    /// Concise daily message summarizing the dream symbol and its key themes for quick reflection.
+    /// The daily dream message: the date, the symbol and its full meaning, ready to print as the reflection of the day.
     #[serde(rename = "dailyMessage")]
     pub daily_message: String,
     /// Date of the daily dream symbol in YYYY-MM-DD format (UTC). Determines which symbol is selected for seeded readings.
@@ -20031,7 +20055,7 @@ string_enum! {
 pub struct GetDailyCardResponse {
     /// The `card` field.
     pub card: DrawnCard,
-    /// Concise daily tarot message summarizing the card, its orientation, key themes, and brief guidance for the day.
+    /// The daily tarot message: the date, the card and its orientation, its key themes, and the full card meaning, ready to print as the reading of the day. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     #[serde(rename = "dailyMessage")]
     pub daily_message: String,
     /// Date of the daily tarot reading in YYYY-MM-DD format (UTC). Determines which card is drawn for seeded readings.
@@ -20536,7 +20560,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetCurrentMoonPhaseResponseInterpretation {
-    /// Daily moon phase reading: the gift and strain of the phase in the Moon sign; the primary phase (New Moon, First Quarter Moon, Full Moon or Last Quarter Moon) when it is exact today or tomorrow, otherwise how far the phase has run between two primaries; the next primary phase and its date in the request timezone; and a closing line for the day, written with its reading. Paragraphs are separated by blank lines; the same request inputs read the same text.
+    /// Daily moon phase reading: the gift and strain of the phase in the Moon sign; the primary phase (New Moon, First Quarter Moon, Full Moon or Last Quarter Moon) when it is exact today or tomorrow, otherwise how far the phase has run between two primaries; the next primary phase and its date in the request timezone; and a closing line for the day, written with its reading. Paragraphs are separated by blank lines; the same request inputs read the same text. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub detailed: String,
     /// One sentence naming the phase and the Moon sign and what the day favors. On the day a primary phase is exact, it names that primary.
     pub summary: String,
@@ -21304,7 +21328,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetCurrentDashaResponseInterpretation {
-    /// Chart-based reading of the current Vimshottari period, its progress at the reading instant, the finer timing and the next period. Paragraphs are separated by blank lines.
+    /// Chart-based reading of the current Vimshottari period, its progress at the reading instant, the finer timing and the next period. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub detailed: String,
     /// Overview of the running Mahadasha and Antardasha at datetime, or now when omitted, with the approaching major transition when applicable.
     pub summary: String,
@@ -22185,7 +22209,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GetChoghadiyaRequest {
-    /// Date in YYYY-MM-DD format. A single-digit month or day is accepted and zero-padded (2026-3-5 becomes 2026-03-05). Impossible calendar dates are rejected. Calculations that read planetary positions support 1550-01-02 to 2650-01-22; outside that span they answer 400 with code date_out_of_range, and a calculation that reads a window around the date (a sunrise search, a run of days) may answer the same 400 for a date within a few days of either end.
+    /// Date in YYYY-MM-DD format. A single-digit month or day is accepted and zero-padded (2026-3-5 becomes 2026-03-05). Impossible calendar dates are rejected. Calculations that read planetary positions support 1550-01-02 to 2650-01-22; outside that span they answer 400 with code date_out_of_range, and a calculation that reads a window around the date (a sunrise search, a run of days, the stay of a planet in its sign) may answer the same 400 for a date near either end.
     pub date: String,
     /// Observer latitude in decimal degrees. Determines sunrise and sunset times which define day/night boundaries for muhurta calculations.
     pub latitude: f64,
@@ -23330,6 +23354,9 @@ pub struct GenerateYearlyForecastReportResponse {
     /// The PDF, base64 encoded. Present when format is pdf: decode it and save it as a .pdf file.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pdf: Option<String>,
+    /// Lets this same request render again in another format within 30 minutes without being billed: send it back as saveToken. Absent when the call itself used one.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// The report template rendered.
     pub template: String,
     /// Report title in the report language, ready for a file name or a heading.
@@ -23375,6 +23402,8 @@ pub struct GenerateTransitResponse {
     pub completed_channels: Vec<GenerateTransitResponseCompletedChannelsItem>,
     /// Date the transit overlay was computed for, in YYYY-MM-DD UTC.
     pub date: String,
+    /// A reading of the transit as it lands on this chart, written in second person for this birth and date in English, German, Spanish, French, Hindi, Portuguese, Russian, Turkish.
+    pub interpretation: GenerateTransitResponseInterpretation,
     /// Short factual summary of the overlay with channel and center counts only.
     pub summary: String,
     /// Centers that are open in the natal chart and temporarily defined by a transit-completed channel.
@@ -23399,6 +23428,15 @@ pub struct GenerateTransitResponseTemporaryCentersItem {
     /// Always true. The center is open in the natal chart and temporarily defined by a transit-completed channel for the duration of the transit.
     #[serde(rename = "temporarilyDefined")]
     pub temporarily_defined: bool,
+}
+/// A reading of the transit as it lands on this chart, written in second person for this birth and date in English, German, Spanish, French, Hindi, Portuguese, Russian, Turkish.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GenerateTransitResponseInterpretation {
+    /// The transit reading in two paragraphs: the transit gates meeting your own gates, the longest held first, each with the channel it completes, the day that planet leaves the gate and the two gate themes, then the rest by name and the channels the sky completes for everyone; then what the borrowed centers lend, closing on your authority, which no transit changes. Written for the transit date, so a daily reader meets fresh wording each day. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
+    pub detailed: String,
+    /// The transit in a few sentences: how it may feel, tied to the longest channel it completes for you; the Sun gate, as the backdrop everyone shares or as part of your own chart; then what the sky does to your chart: the open centers it lends definition to, a channel it completes, or the quiet when nothing completes.
+    pub summary: String,
 }
 /// One entry of `completedChannels`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -23776,6 +23814,9 @@ pub struct GenerateTarotReportResponse {
     /// The PDF, base64 encoded. Present when format is pdf: decode it and save it as a .pdf file.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pdf: Option<String>,
+    /// Lets this same request render again in another format within 30 minutes without being billed: send it back as saveToken. Absent when the call itself used one.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// The report template rendered.
     pub template: String,
     /// Report title in the report language, ready for a file name or a heading.
@@ -23830,6 +23871,9 @@ pub struct GenerateSynastryReportResponse {
     /// The PDF, base64 encoded. Present when format is pdf: decode it and save it as a .pdf file.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pdf: Option<String>,
+    /// Lets this same request render again in another format within 30 minutes without being billed: send it back as saveToken. Absent when the call itself used one.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// The report template rendered.
     pub template: String,
     /// Report title in the report language, ready for a file name or a heading.
@@ -24666,6 +24710,9 @@ pub struct GenerateNumerologyReportResponse {
     /// The PDF, base64 encoded. Present when format is pdf: decode it and save it as a .pdf file.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pdf: Option<String>,
+    /// Lets this same request render again in another format within 30 minutes without being billed: send it back as saveToken. Absent when the call itself used one.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// The report template rendered.
     pub template: String,
     /// Report title in the report language, ready for a file name or a heading.
@@ -24713,6 +24760,8 @@ pub struct GenerateNumerologyChartResponse {
     /// Six core numerology numbers with full interpretations. The foundation of any complete numerology reading.
     #[serde(rename = "coreNumbers")]
     pub core_numbers: GenerateNumerologyChartResponseCoreNumbers,
+    /// A written numerology reading of this person: every sentence reads two or more of their numbers together, so two people share a sentence only when they share those numbers. One name and birth date always read the same text.
+    pub interpretation: GenerateNumerologyChartResponseInterpretation,
     /// Lucky associations based on Life Path number: colors, gemstones, day, element, planet, and compatibility.
     #[serde(rename = "luckyAssociations", skip_serializing_if = "Option::is_none")]
     pub lucky_associations: Option<GenerateNumerologyChartResponseLuckyAssociations>,
@@ -24768,6 +24817,15 @@ pub struct GenerateNumerologyChartResponseLuckyAssociations {
     /// Ruling planet for this Life Path number.
     #[serde(rename = "rulingPlanet")]
     pub ruling_planet: String,
+}
+/// A written numerology reading of this person: every sentence reads two or more of their numbers together, so two people share a sentence only when they share those numbers. One name and birth date always read the same text.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GenerateNumerologyChartResponseInterpretation {
+    /// The full reading: the Life Path and Expression, the Birth Day and Maturity, any master numbers, karmic debts and karmic lessons, the Personal Year, and a close. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
+    pub detailed: String,
+    /// The reading in brief: the Life Path read with the Expression, then the Soul Urge against the Personality, in the language set by lang.
+    pub summary: String,
 }
 /// Six core numerology numbers with full interpretations. The foundation of any complete numerology reading.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -25170,13 +25228,13 @@ pub struct GenerateNumerologyChartResponseAdditionalInsightsPinnaclesItemMeaning
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GenerateNumerologyChartResponseAdditionalInsightsPersonalYear {
-    /// Strategic guidance for making the most of this Personal Year. Covers timing decisions, areas to focus on, and the mindset that aligns with the current numerological energy.
+    /// An invitation for the Personal Year, offered as a possibility and tied to the Birth Day.
     pub advice: String,
     /// Potential challenges to navigate during this cycle. Each entry identifies a recurring theme or obstacle and how to work with the energy rather than against it.
     pub challenges: Vec<String>,
     /// Position in the 9-year numerology cycle (e.g., "Year 5 of 9"). Each position carries distinct energy that shapes the entire year.
     pub cycle: String,
-    /// Detailed yearly forecast covering what to expect across career, relationships, health, and personal development. Provides month-by-month energy shifts and key turning points.
+    /// The Personal Year read against the Birth Day, in the language set by lang. One birthday reads the same text for the same year, here and on the Personal Year endpoint.
     pub forecast: String,
     /// Key opportunities available during this Personal Year. Each entry identifies a specific area of life where conditions are favorable for growth and forward momentum.
     pub opportunities: Vec<String>,
@@ -25422,6 +25480,9 @@ pub struct GenerateNatalReportResponse {
     /// The PDF, base64 encoded. Present when format is pdf: decode it and save it as a .pdf file.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pdf: Option<String>,
+    /// Lets this same request render again in another format within 30 minutes without being billed: send it back as saveToken. Absent when the call itself used one.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// The report template rendered.
     pub template: String,
     /// Report title in the report language, ready for a file name or a heading.
@@ -25719,6 +25780,8 @@ pub struct GenerateMayanChartResponse {
     pub date: String,
     /// The 365 day vague year: eighteen periods of twenty days plus the five days of Wayebʼ. This is the agricultural year the Tzolkin runs against.
     pub haab: GenerateMayanChartResponseHaab,
+    /// A reading of the whole chart written to the person born on this date, in the voice of the highland daykeeping tradition. Every day sign, number, date and convention it names is one this response returns; one date and one pair of conventions read one text on every call.
+    pub interpretation: GenerateMayanChartResponseInterpretation,
     /// The linear day count from the mythological start of the era, written in five positions. Unlike the two round calendars this one never repeats, which is what lets an inscription name an absolute date.
     #[serde(rename = "longCount")]
     pub long_count: GenerateMayanChartResponseLongCount,
@@ -25837,6 +25900,15 @@ pub struct GenerateMayanChartResponseLongCount {
     pub tun: f64,
     /// Winal, 0 to 17 and never 19. This is the one position that is not base twenty: eighteen winal make a tun, which is what keeps the tun near a solar year.
     pub winal: f64,
+}
+/// A reading of the whole chart written to the person born on this date, in the voice of the highland daykeeping tradition. Every day sign, number, date and convention it names is one this response returns; one date and one pair of conventions read one text on every call.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct GenerateMayanChartResponseInterpretation {
+    /// The full reading: the gift and the blind spot of the nawal, the trecena and the day that opens it, the four arms of the cross around the birth day, the Haab date, the night lord, the Long Count and the year bearer under the requested school, then a close. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
+    pub detailed: String,
+    /// The birth day in a few sentences: the nawal by its Kʼicheʼ name, what it gives you, how its number sets the pitch, and one possibility to try.
+    pub summary: String,
 }
 /// The 365 day vague year: eighteen periods of twenty days plus the five days of Wayebʼ. This is the agricultural year the Tzolkin runs against.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -25964,6 +26036,9 @@ pub struct GenerateMatchmakingReportResponse {
     /// The PDF, base64 encoded. Present when format is pdf: decode it and save it as a .pdf file.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pdf: Option<String>,
+    /// Lets this same request render again in another format within 30 minutes without being billed: send it back as saveToken. Absent when the call itself used one.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// The report template rendered.
     pub template: String,
     /// Report title in the report language, ready for a file name or a heading.
@@ -26711,6 +26786,9 @@ pub struct GenerateKundliReportResponse {
     /// The PDF, base64 encoded. Present when format is pdf: decode it and save it as a .pdf file.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pdf: Option<String>,
+    /// Lets this same request render again in another format within 30 minutes without being billed: send it back as saveToken. Absent when the call itself used one.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// The report template rendered.
     pub template: String,
     /// Report title in the report language, ready for a file name or a heading.
@@ -26798,6 +26876,9 @@ pub struct GenerateHumanDesignReportResponse {
     /// The PDF, base64 encoded. Present when format is pdf: decode it and save it as a .pdf file.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pdf: Option<String>,
+    /// Lets this same request render again in another format within 30 minutes without being billed: send it back as saveToken. Absent when the call itself used one.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// The report template rendered.
     pub template: String,
     /// Report title in the report language, ready for a file name or a heading.
@@ -28103,7 +28184,7 @@ pub struct GenerateBodygraphResponseProfileKeynotes {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GenerateBodygraphResponseInterpretation {
-    /// The whole-chart reading in two paragraphs separated by a blank line: the shape of your definition and what drives your Throat, then your two Sun gates and the two Earth gates that complete your incarnation cross.
+    /// The whole-chart reading in two paragraphs: the shape of your definition and what drives your Throat, then your two Sun gates and the two Earth gates that complete your incarnation cross. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub detailed: String,
     /// The whole chart in two sentences: your type and inner authority as one decision rule, then the role your profile plays.
     pub summary: String,
@@ -28548,6 +28629,9 @@ pub struct GenerateBaziReportResponse {
     /// The PDF, base64 encoded. Present when format is pdf: decode it and save it as a .pdf file.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pdf: Option<String>,
+    /// Lets this same request render again in another format within 30 minutes without being billed: send it back as saveToken. Absent when the call itself used one.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// The report template rendered.
     pub template: String,
     /// Report title in the report language, ready for a file name or a heading.
@@ -28601,7 +28685,7 @@ pub struct GenerateBaziChartResponse {
     pub interactions: Vec<GenerateBaziChartResponseInteractionsItem>,
     /// The four pillars, year first. Each carries its stem, its branch, the hidden stems stored in the branch, the Ten God relation to the Day Master, and the Na Yin sound element of the pair.
     pub pillars: Vec<GenerateBaziChartResponsePillarsItem>,
-    /// One-paragraph reading composed from the Day Master nature and the seasonal state of its element in the birth month. The narrative entry point for a chart, for a consumer that renders one block before the detail.
+    /// The whole-chart reading in the second person, written for this chart: the Day Master and its season, the element balance read through what each strong or missing element is to the Day Master, the Ten God of the month branch that frames the chart, and the pillar interactions that matter most, each named with the life areas it joins. One person reads the same text on every call. The narrative entry point for a chart, for a consumer that renders one block before the detail.
     pub summary: String,
     /// Zodiac animal of the year branch, under the year boundary this request applied. Always English, whatever the lang parameter says. Use zodiacAnimalLocalized for anything a reader sees.
     #[serde(rename = "zodiacAnimal")]
@@ -29560,7 +29644,7 @@ pub struct FixedStarsResponse {
     pub orb: f64,
     /// Every catalog star with its precessed tropical position, magnitude, traditional nature, and any conjunctions to the natal chart.
     pub stars: Vec<FixedStarsResponseStarsItem>,
-    /// Short overview of the fixed-star report for previews and report intros: the number of conjunctions inside the orb and the tightest one found, or a plain statement that no star touches the chart. Localized to the requested language.
+    /// The whole fixed-star reading in the requested language, ahead of the contacts: how many fall inside the orb and the tightest one, or, when none does, the nearest star and how far it sits.
     pub summary: String,
 }
 /// One entry of `stars`.
@@ -29605,7 +29689,7 @@ pub struct FixedStarsResponseStarsItemConjunctionsItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct FixedStarsResponseConjunctionsItem {
-    /// Plain language meaning of this star contact, blending the star traditional nature with the chart point. Localized to the requested language.
+    /// Reading of this star contact, one sentence in the requested language: the star and its planetary nature as Ptolemy or Vivian Robson gives it, what the star brings, and what the touched planet or angle carries. Two births with the same star on the same point rarely read the same words.
     pub interpretation: String,
     /// Angular separation in degrees between the star and the natal point.
     pub orb: f64,
@@ -30127,8 +30211,19 @@ pub struct DivisionalChartResponse {
     pub division: DivisionalChartResponseDivision,
     /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
     pub frame: DivisionalChartResponseFrame,
+    /// Reading of this divisional chart written for this birth: the life area of the division read through its own Lagna, Lagna lord, dignities and Vargottama grahas. Every fact it names is in this response.
+    pub interpretation: DivisionalChartResponseInterpretation,
     /// Planets that are Vargottama (same sign in D1 and this divisional chart). Vargottama planets deliver strong, consistent results.
     pub vargottama: Vec<String>,
+}
+/// Reading of this divisional chart written for this birth: the life area of the division read through its own Lagna, Lagna lord, dignities and Vargottama grahas. Every fact it names is in this response.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct DivisionalChartResponseInterpretation {
+    /// The varga read in three paragraphs: how the Lagna rashi meets this life area and each graha on the Lagna; the Lagna lord by the element of its rashi, where that rashi and its bhava pull apart, and its dignity and Vargottama standing in one line; the natural significator (karaka) of the division, or in D2 the Sun and Moon halves, then the other grahas exalted, in own rashi, debilitated or Vargottama here and a bhava holding three or more grahas, closed on the strongest of those facts. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
+    pub detailed: String,
+    /// The division at a glance in two sentences: the life area this varga reads and the rashi on its Lagna (ascendant), then where the varga Lagna lord sits, by bhava.
+    pub summary: String,
 }
 /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -30836,7 +30931,7 @@ pub struct CheckKarmicDebtResponse {
     pub has_karmic_debt: bool,
     /// The `meanings` field.
     pub meanings: Vec<CheckKarmicDebtResponseMeaningsItem>,
-    /// Human-readable summary. Explains what the karmic debt findings mean or provides a positive affirmation when no debt is found.
+    /// A written reading of the result: each debt found, the positions that carry it and what it asks, or the numbers checked when none is found. One name and birth date read the same text.
     pub message: String,
 }
 /// One entry of `meanings`.
@@ -31021,7 +31116,7 @@ pub struct CastYesNoResponse {
     pub answer_localized: Option<String>,
     /// The `card` field.
     pub card: CastYesNoResponseCard,
-    /// Contextual narrative explaining why this card answers the question with this result. Connects card meaning, orientation, and arcana strength into actionable guidance.
+    /// Contextual narrative explaining why this card answers the question with this result, followed by the full card meaning. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub interpretation: String,
     /// The querent question that was asked, if one was provided.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -31664,7 +31759,7 @@ pub struct DrawnCard {
     /// Love and relationship interpretation for the drawn orientation. Covers romantic partnerships, dating, emotional connections, and matters of the heart.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub love: Option<String>,
-    /// Full interpretation of this card in its current orientation, providing detailed divination guidance.
+    /// Full interpretation of this card in its current orientation, providing detailed divination guidance. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub meaning: String,
     /// Display name of the tarot card.
     pub name: String,
@@ -31753,7 +31848,7 @@ pub struct CardUpright {
     /// Career and professional interpretation for this orientation. Covers workplace dynamics, job transitions, ambition, and vocational purpose.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub career: Option<String>,
-    /// Full narrative interpretation of the card in this orientation. Covers symbolism, life lessons, and guidance for the querent.
+    /// Full narrative interpretation of the card in this orientation. Covers symbolism, life lessons, and guidance for the querent. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub description: String,
     /// Financial interpretation for this orientation. Covers money management, investments, material prosperity, and abundance mindset.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -31786,7 +31881,7 @@ pub struct CardReversed {
     /// Career and professional interpretation for this orientation. Covers workplace dynamics, job transitions, ambition, and vocational purpose.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub career: Option<String>,
-    /// Full narrative interpretation of the card in this orientation. Covers symbolism, life lessons, and guidance for the querent.
+    /// Full narrative interpretation of the card in this orientation. Covers symbolism, life lessons, and guidance for the querent. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub description: String,
     /// Financial interpretation for this orientation. Covers money management, investments, material prosperity, and abundance mindset.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -31834,7 +31929,7 @@ pub struct CalculateZodiacAnimalResponse {
     /// Five Element phase name in the requested language, for display only. Present only when lang is set to a language other than English, since in English it would repeat its canonical partner field exactly. Never compare against this value, compare against the canonical field beside it.
     #[serde(rename = "elementLocalized", skip_serializing_if = "Option::is_none")]
     pub element_localized: Option<String>,
-    /// Composed reading of the sign under its year phase. The sign contributes the temperament and the phase contributes the register.
+    /// The sign reading in the second person: the temperament of the animal, how the year element meets the animal own fixed element in the five-element cycle, and one invitation. Shared by everyone born in that sexagenary year, as a year sign is.
     pub interpretation: String,
     /// Yin or yang polarity of the branch. The twelve branches alternate, starting yang at zi, so the six odd-numbered animals are yang and the six even-numbered are yin.
     pub polarity: String,
@@ -31942,6 +32037,17 @@ pub struct CalculateVariablesResponse {
     pub confidence_margin_deg: f64,
     /// True only when all four arrows are confident. A single knife-edge arrow makes the whole configuration uncertain.
     pub confident: bool,
+    /// A reading of the whole Variables configuration that connects the four arrows, their Colors and their directions, written for this birth in English, German, Spanish, French, Hindi, Portuguese, Russian, Turkish.
+    pub interpretation: CalculateVariablesResponseInterpretation,
+}
+/// A reading of the whole Variables configuration that connects the four arrows, their Colors and their directions, written for this birth in English, German, Spanish, French, Hindi, Portuguese, Russian, Turkish.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct CalculateVariablesResponseInterpretation {
+    /// The arrows read as one person, the most telling first: each Color through its own arrow, the direction with it, and the strongest sense on Determination; an arrow on a boundary held as a possibility and never read as fact; then where to begin. Written to the chart owner as you. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
+    pub detailed: String,
+    /// The four arrows in two or three sentences: how they lean together, strategic or receptive; what the body side and the mind side do; and, when an arrow sits on a boundary, which one a birth time minutes off could change.
+    pub summary: String,
 }
 /// One entry of `arrows`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -31996,7 +32102,7 @@ pub struct CalculateVariablesResponseArrowsItem {
     /// Layer name in the requested language, for display only. Present only when lang is set to a language other than English, since in English it would repeat its canonical partner field exactly. Never compare against this value, compare against the canonical field beside it.
     #[serde(rename = "layerLocalized", skip_serializing_if = "Option::is_none")]
     pub layer_localized: Option<String>,
-    /// Arrow name. Determination is the top-left arrow governing the Primary Health System and digestion, Environment the bottom-left arrow, Perspective the bottom-right arrow also called View, and Motivation the top-right arrow. Always English, whatever the lang parameter says. Use nameLocalized for anything a reader sees.
+    /// Arrow name. Determination is the top-left arrow, how the system reads the way a person takes things in, Environment the bottom-left arrow, the setting it pictures, Perspective the bottom-right arrow also called View, and Motivation the top-right arrow. Always English, whatever the lang parameter says. Use nameLocalized for anything a reader sees.
     pub name: String,
     /// Arrow name in the requested language, for display only. Present only when lang is set to a language other than English, since in English it would repeat its canonical partner field exactly. Never compare against this value, compare against the canonical field beside it.
     #[serde(rename = "nameLocalized", skip_serializing_if = "Option::is_none")]
@@ -32299,6 +32405,8 @@ pub struct CalculateTransitResponse {
     pub birth_datetime: String,
     /// The zodiac frame every longitude in this response was computed in, so a cached or forwarded payload is self describing. Sidereal requests report the Lahiri ayanamsa, read at the birth instant; the transit positions use the same named frame resolved at their own instant, which moves by about 50 arcseconds a year. A tropical request reports "tropical" with 0 degrees subtracted, which is the one case a Vedic table can otherwise be rendered in the wrong zodiac with nothing on screen saying so.
     pub frame: CalculateTransitResponseFrame,
+    /// The whole gochara reading for this date, counted from the natal Moon sign (Janma Rashi) as classical transit reading counts it: which slow grahas support and which strain, Saturn named period with its end month when it holds one (the three phases of Sade Sati, Kantaka, Ashtama), the Moon of the day, and one invitation. Written in second person in the requested language; one birth reads one text for one sky.
+    pub interpretation: String,
     /// Highlighted transits from slow-moving planets (Jupiter, Saturn, Rahu, Ketu), most impactful for Gochar analysis.
     #[serde(rename = "keyTransits")]
     pub key_transits: Vec<CalculateTransitResponseKeyTransitsItem>,
@@ -32423,11 +32531,11 @@ pub struct CalculateTransitResponseNatalPlanetsItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateTransitResponseKeyTransitsItem {
-    /// Notable degree-based angular aspects to natal planets from this slow-moving transiting planet, in Western vocabulary.
+    /// Notable degree-based angular aspects to natal planets from this slow-moving transiting planet, in Western vocabulary, labelled in the requested language.
     pub aspects: Vec<String>,
-    /// Human-readable transit summary, naming the rashi being transited and both house readings: from the Lagna, then from the natal Moon.
+    /// The reading of this transit in the requested language: the rashi and its house from the natal Moon with the months the graha entered and leaves that sign, what the transit invites attention to, the classical verdict it reaches (favourable house, vedha, bindus, dignity) and the house it crosses from the Lagna.
     pub description: String,
-    /// Graha drishti this slow-moving transiting graha casts on the natal grahas, the Vedic reading. Empty for Rahu and Ketu, which cast none.
+    /// Graha drishti this slow-moving transiting graha casts on the natal grahas, the Vedic reading, labelled in the requested language. Empty for Rahu and Ketu, which cast none.
     pub drishti: Vec<String>,
     /// House being transited by this slow graha counted from the natal Moon sign (Janma Rashi), the classical Gochara reference. Mirrors houseFromMoon on the matching transitingPlanets entry.
     #[serde(rename = "houseFromMoon")]
@@ -32490,6 +32598,29 @@ string_enum! {
     CalculateTransitRequestCoordinateSystem {
         Sidereal = "sidereal",
         Tropical = "tropical",
+    }
+}
+/// Path and query parameters of `calculateTransit`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct CalculateTransitParams {
+    /// Response language (BCP 47). Supported: en, tr, de, es, hi, pt, fr, ru, zh-Hans, zh-Hant. Defaults to en. Coverage varies by domain, and a field with no translation in the requested language returns English.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lang: Option<CalculateTransitParamsLang>,
+}
+string_enum! {
+    /// Response language (BCP 47). Supported: en, tr, de, es, hi, pt, fr, ru, zh-Hans, zh-Hant. Defaults to en. Coverage varies by domain, and a field with no translation in the requested language returns English.
+    CalculateTransitParamsLang {
+        En = "en",
+        Tr = "tr",
+        De = "de",
+        Es = "es",
+        Hi = "hi",
+        Pt = "pt",
+        Fr = "fr",
+        Ru = "ru",
+        ZhHans = "zh-Hans",
+        ZhHant = "zh-Hant",
     }
 }
 /// Response body of `calculateTransitAspects`.
@@ -32752,7 +32883,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateTransitAspectsResponseInterpretation {
-    /// The whole sky read as one piece in short paragraphs: the long season set by the slow bodies, the transits easing the way, the nearer ones and the Moon of the day, drawn from every aspect before any filter applies.
+    /// The whole sky read as one piece in short paragraphs: the long season set by the slow bodies, the transits easing the way, the nearer ones and the Moon of the day, drawn from every aspect before any filter applies. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub detailed: String,
     /// The leading transit of the moment in one or two sentences.
     pub summary: String,
@@ -33285,7 +33416,7 @@ pub struct CalculateSynastryResponsePerson1Ascendant {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateSynastryResponseInterpretation {
-    /// A connected relationship reading through easy contacts, hard contacts and reciprocal house overlays, ending with guidance for the bond.
+    /// A connected relationship reading through easy contacts, hard contacts and reciprocal house overlays, ending with guidance for the bond. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub detailed: String,
     /// The strongest personal contact and its counterweight of ease or friction, addressed to person 1 as you and person 2 as they.
     pub summary: String,
@@ -34567,6 +34698,8 @@ pub struct CalculatePentaResponse {
     pub channels: Vec<CalculatePentaResponseChannelsItem>,
     /// The twelve Penta gates with their filled state and which members hold each.
     pub gates: Vec<CalculatePentaResponseGatesItem>,
+    /// A reading of the whole Penta that connects its complete channels, its upper and lower halves and its gaps, written for this group in English, German, Spanish, French, Hindi, Portuguese, Russian, Turkish.
+    pub interpretation: CalculatePentaResponseInterpretation,
     /// Number of people in the group, always between 3 and 5.
     #[serde(rename = "memberCount")]
     pub member_count: f64,
@@ -34589,6 +34722,15 @@ pub struct CalculatePentaResponseSummary {
     /// Penta gates held by no member. A non-empty list flags the functional gaps in the group.
     #[serde(rename = "gapGates")]
     pub gap_gates: Vec<f64>,
+}
+/// A reading of the whole Penta that connects its complete channels, its upper and lower halves and its gaps, written for this group in English, German, Spanish, French, Hindi, Portuguese, Russian, Turkish.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct CalculatePentaResponseInterpretation {
+    /// The group reading: what a Penta is; the lead channel, the next complete one and the first with a gap read through their meaning, with how many of you carry each, and the other channels named by state; gaps read as where the group may feel a pull or lean on someone outside; then a close. Written to the group as a whole, no member singled out; one group reads one text in any member order. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
+    pub detailed: String,
+    /// The group in two or three sentences: how it may feel together, tied to its lead Penta channel; how many of the six channels it completes and on which side; then the channels with a gap.
+    pub summary: String,
 }
 /// One entry of `gates`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -34812,9 +34954,9 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateNumCompatibilityResponse {
-    /// Practical relationship advice
+    /// The pair read from both sets of numbers: the Life Path band, what each Expression and Soul Urge brings, and a conditional close.
     pub advice: String,
-    /// Potential relationship challenges
+    /// Where the pair may rub, one item for the Life Path pair and one for the Soul Urge pair.
     pub challenges: Vec<String>,
     /// The `expression` field.
     pub expression: CalculateNumCompatibilityResponseExpression,
@@ -34829,7 +34971,7 @@ pub struct CalculateNumCompatibilityResponse {
     /// The `soulUrge` field.
     #[serde(rename = "soulUrge")]
     pub soul_urge: CalculateNumCompatibilityResponseSoulUrge,
-    /// Key relationship strengths
+    /// What each number brings to the pair, one item per number pair: Life Path, then Expression and Soul Urge.
     pub strengths: Vec<String>,
 }
 /// The `soulUrge` value.
@@ -35127,6 +35269,8 @@ pub struct CalculateMayanCompatibilityResponse {
     /// How far apart the two days sit in the 260 day round, taken the short way round, so the value never exceeds 130. Two people on the same nawal are 0 apart.
     #[serde(rename = "daysApart")]
     pub days_apart: f64,
+    /// A reading of the two birth days together in the voice of the highland daykeeping tradition. It names only ties this response returns and never reads the score as a verdict; any close bond, with no romance, household or work assumed.
+    pub interpretation: CalculateMayanCompatibilityResponseInterpretation,
     /// The Tzolkin day the first person was born on.
     #[serde(rename = "personA")]
     pub person_a: CalculateMayanCompatibilityResponsePersonA,
@@ -35217,6 +35361,15 @@ pub struct CalculateMayanCompatibilityResponsePersonATrecena {
     /// Display name of the sign the trecena opens on. A proper noun carried as data.
     #[serde(rename = "rulingSignName")]
     pub ruling_sign_name: String,
+}
+/// A reading of the two birth days together in the voice of the highland daykeeping tradition. It names only ties this response returns and never reads the score as a verdict; any close bond, with no romance, household or work assumed.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct CalculateMayanCompatibilityResponseInterpretation {
+    /// The ties read one by one with what each names (the shared nawal, trecena, number, cross arm or world direction), or the open ground when none holds; then the pitch of the two numbers, the two trecena backdrops and a close. Written to person A as you, with person B as they; one pair reads one take in either order. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
+    pub detailed: String,
+    /// The pair in a few sentences: both birth days by name, what each nawal brings to a close bond, and one line on the structural ties between the days, or on their absence.
+    pub summary: String,
 }
 /// The conventions this comparison was computed under. The direction scheme is echoed because one of the five ties is read off the world directions, which the two schemes assign differently.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -35488,7 +35641,7 @@ pub struct CalculateLuckPillarsResponse {
     /// Additional months past startAge, 0 to 11, from the remainder of the same count at one day to four months, rounded once to the nearest month. Calculators that round the whole count to the nearest year will differ from this by up to six months.
     #[serde(rename = "startAgeMonths")]
     pub start_age_months: f64,
-    /// One-paragraph reading of the sequence direction and its start.
+    /// The luck reading in the second person, written for this chart: the direction and the age the sequence starts, the decade annualFromYear falls in when it is sent (else the first decade) with its Ten God and family, the next change of family after it, and one invitation. One person reads the same text on every call.
     pub summary: String,
 }
 /// One entry of `luckPillars`.
@@ -35642,7 +35795,7 @@ pub struct CalculateLuckPillarsResponseBirthData {
 pub struct CalculateLuckPillarsResponseAnnualPillarsItem {
     /// Annual pillar identifier for that year, under the year boundary applied.
     pub id: String,
-    /// Which returned luck pillar this year falls inside, by its index. The year a period begins in counts as inside it, though the handover falls in a month of that year. 0 means the year falls before the first luck pillar begins, in the stretch still governed by the natal chart alone.
+    /// Which luck pillar this year falls inside, by its index. The year a period begins in counts as inside it, though the handover falls in a month of that year. 0 means the year falls before the first luck pillar begins, in the stretch still governed by the natal chart alone. An index above the returned count names a later decade that was not requested.
     #[serde(rename = "luckPillarIndex")]
     pub luck_pillar_index: f64,
     /// Position of the annual pillar in the sexagenary cycle, 1 to 60.
@@ -36807,7 +36960,7 @@ pub struct CalculateDualResponse {
     pub chaldean: CalculateDualResponseChaldean,
     /// The name analyzed.
     pub name: String,
-    /// Plain-language comparison of the two systems for this name.
+    /// What the Pythagorean and Chaldean readings of this name share or where they part, naming both numbers.
     pub note: String,
     /// The `pythagorean` field.
     pub pythagorean: CalculateDualResponsePythagorean,
@@ -37079,7 +37232,7 @@ pub struct CalculateDayMasterStrengthResponse {
     /// What this seasonal state means for the chart.
     #[serde(rename = "seasonalStateMeaning")]
     pub seasonal_state_meaning: String,
-    /// One-paragraph reading composed from the verdict, the seasonal state, and the rooting finding.
+    /// The strength reading in the second person, written for this chart: the Day Master and its verdict, what the birth season means for carrying energy, the rooting finding, and the favourable elements read as balance, or the centred chart when the verdict is balanced. One person reads the same text on every call.
     pub summary: String,
     /// Elements that burden this chart, the complement of favorableElements. Also empty when the verdict is balanced.
     #[serde(rename = "unfavorableElements")]
@@ -37111,12 +37264,15 @@ pub struct CalculateDayMasterStrengthResponseFactorsItem {
     pub chinese: String,
     /// Points this factor contributed to the composite score, positive for support and negative for drain. The three contributions sum to score, so a caller who weights the factors differently can rebuild its own total from the same findings.
     pub contribution: f64,
-    /// What the factor actually found in this chart, in one clause.
+    /// What the factor actually found in this chart, in one clause, with the element names in the requested language.
     pub detail: String,
     /// Which classical factor this is. month-command is de ling, whether the birth month season backs the Day Master element. rooting is de di, whether any branch stores a stem of that element. party is de shi, whether the other three stems, and the principal stems of the three branches outside the month, help or spend it. Always English, whatever the lang parameter says.
     pub id: String,
     /// Display name of the factor. Always English, whatever the lang parameter says. Use nameLocalized for anything a reader sees.
     pub name: String,
+    /// Factor name in the requested language, for display only. Present only when lang is set to a language other than English, since in English it would repeat its canonical partner field exactly. Never compare against this value, compare against the canonical field beside it.
+    #[serde(rename = "nameLocalized", skip_serializing_if = "Option::is_none")]
+    pub name_localized: Option<String>,
     /// Tone-marked pinyin for the factor. Identical under every lang.
     pub pinyin: String,
 }
@@ -37316,6 +37472,8 @@ pub struct CalculateConnectionResponse {
         skip_serializing_if = "Option::is_none"
     )]
     pub combined_definition_localized: Option<String>,
+    /// A reading of the whole connection chart that connects the composite definition, the channel dynamics and the centers between two people, written for this pair in English, German, Spanish, French, Hindi, Portuguese, Russian, Turkish.
+    pub interpretation: CalculateConnectionResponseInterpretation,
     /// All unique active Human Design gate numbers for person A, in ascending order, including hanging gates that do not complete a channel. Use with personBGates to draw every activation on the combined bodygraph. Gate numbers are machine identifiers and do not change with lang.
     #[serde(rename = "personAGates", skip_serializing_if = "Option::is_none")]
     pub person_agates: Option<Vec<i64>>,
@@ -37340,6 +37498,15 @@ pub struct CalculateConnectionResponseSummary {
     pub dominance: f64,
     /// Count of electromagnetic channels, the points of mutual attraction.
     pub electromagnetic: f64,
+}
+/// A reading of the whole connection chart that connects the composite definition, the channel dynamics and the centers between two people, written for this pair in English, German, Spanish, French, Hindi, Portuguese, Russian, Turkish.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct CalculateConnectionResponseInterpretation {
+    /// The connection reading: each dynamic between you, the spark first, its leading channels read through their meaning and the rest named, with one spark channel gate by gate; then the centers one of you defines where the other is open, those only the pair defines and those you both define. Written to person A as you, with person B as they; one pair reads one text in either order. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
+    pub detailed: String,
+    /// The pair in three sentences: how the bond may feel, tied to its lead channel; the centers you define together and the shape they make; then the openness you share.
+    pub summary: String,
 }
 /// One entry of `channels`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -38325,7 +38492,7 @@ pub struct CalculateBusinessNameResponse {
     /// True when the compound number is one of Cheiro fortunate compounds, an extra positive signal layered over the root rating.
     #[serde(rename = "favorableCompound")]
     pub favorable_compound: bool,
-    /// Plain-language guidance for using this number as a brand.
+    /// A conditional note on the kind of offer the root suits, read with the compound beside it.
     pub guidance: String,
     /// Industries the business root favors.
     pub industries: Vec<String>,
@@ -38337,7 +38504,7 @@ pub struct CalculateBusinessNameResponse {
     pub rating: CalculateBusinessNameResponseRating,
     /// Single-digit business root (1 to 9), the outward commercial expression.
     pub root: f64,
-    /// One-line plain-language verdict for the business name.
+    /// The Chaldean reading of the name after Cheiro: its compound and root and the impression they leave.
     pub summary: String,
     /// The sum the compound is read from: for a one-word name, its Chaldean letter total; for a longer name, the sum of each word reduced to its single number, as Cheiro works John Smith (18 to 9, 17 to 8, total 17).
     pub total: f64,
@@ -38883,7 +39050,7 @@ pub struct CalculateBaziCompatibilityResponse {
     pub person_b: CalculateBaziCompatibilityResponsePersonB,
     /// Compatibility score from 0 to 100. A RoxyAPI tally over the interactions listed above rather than a figure from any classical text: it starts at a neutral 50, adds for each binding interaction and subtracts for each breaking one. Recompute it yourself from the interactions array if you want a different weighting.
     pub score: f64,
-    /// One-paragraph reading of the balance between binding and breaking interactions.
+    /// The pairing read in the second person to person A: both Day Masters, what the Day Master of person B is to that of person A, and the interactions that matter most, each named with the life areas it joins in each chart. Names never print. The same pair reads the same text on every call.
     pub summary: String,
 }
 /// Resolved chart of the second person.
@@ -40052,14 +40219,14 @@ pub struct CalculateAnnualForecastResponse {
     pub conventions: CalculateAnnualForecastResponseConventions,
     /// Every combination, clash, harm and punishment the annual pillar forms with each of the four natal pillars. Positions are named natal.year through natal.hour against annual.
     pub interactions: Vec<CalculateAnnualForecastResponseInteractionsItem>,
-    /// One-paragraph reading of what the year asks of this chart.
+    /// The year read in the second person against this chart: the Ten God of the annual stem and what it asks, the Ten God of the annual branch, how the annual animal stands to the birth year animal, and the natal pillars the year meets, each named by its life area. One person reads the same text for one year on every call.
     pub summary: String,
     /// Relation the ANNUAL STEM holds to the natal Day Master. This is the single most useful line of an annual reading: it says what the year asks of the chart.
     #[serde(rename = "tenGod")]
     pub ten_god: CalculateAnnualForecastResponseTenGod,
     /// Echo of the year requested, which the annual pillar below was resolved for.
     pub year: f64,
-    /// How the annual branch stands to the NATAL YEAR branch. same is the twelve-yearly return of the birth animal, the year commonly called ben ming nian. clash, harm and punishment are the three breaking relations, and none means the two branches form no structural relation at all. Always English, whatever the lang parameter says.
+    /// How the annual branch stands to the NATAL YEAR branch. same is the twelve-yearly return of the birth animal, the year commonly called ben ming nian. clash, harm and punishment are the three breaking relations, six-combination is the binding pair, and none means none of these direct relations holds, though the year branch may still join a wider pattern such as a trine. A pair that is both a punishment and a six combination reads punishment here, and the interactions list carries the bond beside it. Always English, whatever the lang parameter says.
     #[serde(rename = "yearBranchRelation")]
     pub year_branch_relation: String,
     /// What this relation between the annual branch and the natal year branch means.
@@ -41363,7 +41530,7 @@ pub struct BirthChartResponseInterpretationsAdditionalProperty {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct BirthChartResponseInterpretation {
-    /// The whole-chart reading in three paragraphs separated by a blank line: how the Lagna (ascendant) rashi and the Moon rashi relate, counted from each other, with the paksha (lunar fortnight) of birth, or the dark Moon when the Moon is combust; where the Lagna lord sits, its strength and its distance from the Moon; then the chart signature, such as a Pancha Mahapurusha or Gajakesari yoga, a cluster of grahas in one bhava, or an exalted graha.
+    /// The whole-chart reading in three paragraphs: how the Lagna (ascendant) rashi and the Moon rashi relate, counted from each other, with the paksha (lunar fortnight) of birth, or the dark Moon when the Moon is combust; where the Lagna lord sits, its strength and its distance from the Moon; then the chart signature, such as a Pancha Mahapurusha or Gajakesari yoga, a cluster of grahas in one bhava, or an exalted graha. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
     pub detailed: String,
     /// The chart thesis in two sentences: how the Lagna (ascendant) rashi and the Moon rashi relate, the two placements a Vedic reading opens on, then where the Lagna lord sits.
     pub summary: String,
@@ -42215,6 +42382,9 @@ pub struct BaziReportRequest {
     /// Whether the report carries its written readings. false keeps the charts, tables and key figures and leaves out every interpretation, for a chart-only report at the same cost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readings: Option<bool>,
+    /// The saveToken an earlier response returned. Send it with the same request in another format within 30 minutes, for example the PDF of a report just shown as HTML, and that call is not billed. An expired token, or one for a different request, bills as usual.
+    #[serde(rename = "saveToken", skip_serializing_if = "Option::is_none")]
+    pub save_token: Option<String>,
     /// Birth time in 24-hour HH:MM:SS format. Sets the hour pillar, which is one of the four and carries the whole picture of later life and offspring. Each Earthly Branch covers two hours, so a birth within a few minutes of an odd hour can land in either. All four pillars are read in the local clock of the birth, and the day boundary is applied in that same clock; only the lunisolar calendar date itself is a world constant, fixed at UTC plus 8 so one instant has one Chinese date everywhere.
     pub time: String,
     /// IANA name (e.g. "America/New_York", "Europe/London", "UTC"), decimal hours (e.g. -5 for EST, 1 for CET), or a fixed UTC offset (e.g. "-05:00", "+01:00", "-06:20:19"). Prefer the IANA name: it is resolved to the offset in force at the birth date and time, historical daylight-saving rules included, while a fixed offset or decimal is taken literally and will be wrong if it does not match the daylight-saving state at that moment. On a transition day a time in the repeated hour is read as its first occurrence and a time in the skipped hour is moved forward past the gap. Before standard time an IANA name reads the local mean time of its reference city, so a birth recorded in local mean time at the birthplace sends that offset: decimal hours equal to the longitude divided by 15 (-6.33876 at 95.0814 W) or the same to the second as "-06:20:19". Invalid timezones return 400 with a validation error.
@@ -42630,7 +42800,7 @@ pub struct AsteroidsResponse {
     /// House system actually used to place the asteroids, after any polar fallback to Whole Sign.
     #[serde(rename = "houseSystem")]
     pub house_system: AsteroidsResponseHouseSystem,
-    /// Short overview of the asteroid set for previews and report intros.
+    /// The whole asteroid reading in the requested language, ahead of the four: the element two or more of them share, and the asteroid in the first or tenth house when one is.
     pub summary: String,
 }
 string_enum! {
@@ -42665,7 +42835,7 @@ pub struct AsteroidsResponseAsteroidsItem {
     pub degree: f64,
     /// Natal house placement (1 to 12) from the selected house system and birth location.
     pub house: i64,
-    /// Plain language meaning of this asteroid in its sign, suitable for chart reports and AI agents. Localized to the requested language.
+    /// Reading of this asteroid in its sign and natal house, one sentence in the requested language: how its theme works in that sign and where in life it plays out. Two births with the asteroid in the same sign and house rarely read the same words.
     pub interpretation: String,
     /// Whether the asteroid appears to move backward from Earth, true when the daily speed is negative.
     #[serde(rename = "isRetrograde")]
@@ -42740,6 +42910,9 @@ pub struct AspectsResponse {
     /// Total number of aspects found after any filters applied.
     #[serde(rename = "aspectsFound")]
     pub aspects_found: f64,
+    /// Whole-chart read of the aspect balance, the line POST /astrology/natal-chart prints for the same birth. Reads every aspect in the chart, whatever the planets and aspectTypes filters keep.
+    #[serde(rename = "aspectsInterpretation")]
+    pub aspects_interpretation: AspectsResponseAspectsInterpretation,
     /// Date used for this aspect calculation, on the clock of the request timezone (YYYY-MM-DD).
     pub date: String,
     /// Detected multi-planet aspect configurations (Grand Trine, Kite, T-Square, Grand Cross, Yod, Mystic Rectangle, Stellium).
@@ -42847,13 +43020,23 @@ string_enum! {
         Water = "water",
     }
 }
+/// Whole-chart read of the aspect balance, the line POST /astrology/natal-chart prints for the same birth. Reads every aspect in the chart, whatever the planets and aspectTypes filters keep.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct AspectsResponseAspectsInterpretation {
+    /// Narrative summary of the overall aspect pattern in this chart.
+    pub summary: String,
+}
 /// One entry of `aspects`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct AspectsResponseAspectsItem {
     /// Exact angle defining this aspect type in degrees.
     pub angle: f64,
-    /// Aspect nature for this pair: harmonious, challenging, or neutral. Always English, whatever the lang parameter says, because it is an identifier to compare and style on. This is the field to branch on; meaning.nature is the reference card characterisation of the aspect type and is translated for display.
+    /// Narrative interpretation of this aspect for this chart. The reference description of the aspect TYPE is not repeated per row, use GET or POST /astrology/aspects for that card.
+    #[serde(rename = "aspectInterpretation")]
+    pub aspect_interpretation: AspectsResponseAspectsItemAspectInterpretation,
+    /// Aspect nature for this pair: harmonious, challenging, or neutral. Always English, whatever the lang parameter says, because it is an identifier to compare and style on. This is the field to branch on; meaning.nature is the reference card characterisation of the aspect type and is translated for display. Read aspectInterpretation for the sentence a reader sees.
     pub interpretation: String,
     /// Whether the aspect is applying (growing stronger) or separating (fading).
     #[serde(rename = "isApplying")]
@@ -42903,6 +43086,15 @@ pub struct AspectsResponseAspectsItemMeaningDescription {
     /// Brief aspect description.
     pub short: String,
 }
+/// Narrative interpretation of this aspect for this chart. The reference description of the aspect TYPE is not repeated per row, use GET or POST /astrology/aspects for that card.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[non_exhaustive]
+pub struct AspectsResponseAspectsItemAspectInterpretation {
+    /// Themes this aspect activates between the two bodies. Translated in place, so they arrive in the requested language.
+    pub keywords: Vec<String>,
+    /// Short read of THIS pair of bodies as the aspect joins them in this chart. Type, orb, strength and motion stay in the fields beside it. Translated in place, so it arrives in the requested language.
+    pub summary: String,
+}
 /// Request body of `calculateAspects`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -42912,6 +43104,12 @@ pub struct AspectsRequest {
     pub aspect_types: Option<Vec<String>>,
     /// Date in YYYY-MM-DD format
     pub date: String,
+    /// Optional birth latitude in decimal degrees (-90 to 90). Positions and aspects do not depend on it; send the latitude and longitude given to POST /astrology/natal-chart and every aspect reads exactly as that chart reads it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub latitude: Option<f64>,
+    /// Optional birth longitude in decimal degrees (-180 to 180), sent with latitude so the aspect readings match the natal chart of the same birth.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub longitude: Option<f64>,
     /// Optional: specific bodies to calculate aspects for (defaults to all 14: the 10 classical planets, the lunar nodes, Chiron, and Black Moon Lilith)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub planets: Option<Vec<String>>,
@@ -43323,7 +43521,7 @@ pub struct ArabicLotsResponse {
     pub lots: Vec<ArabicLotsResponseLotsItem>,
     /// Chart sect that selected each formula. Day (diurnal) when the Sun is above the horizon, night (nocturnal) when below. Every lot swaps its two non-Ascendant terms between day and night.
     pub sect: ArabicLotsResponseSect,
-    /// Short overview of the lot set for previews and report intros.
+    /// Whole-chart reading of the lot set: the element the lots lean toward, then the lot in the first or tenth house, written for that birth. Localized to the requested language.
     pub summary: String,
 }
 string_enum! {
@@ -43343,7 +43541,7 @@ pub struct ArabicLotsResponseLotsItem {
     pub formula: String,
     /// Stable machine identifier for the lot (fortune, spirit, eros, necessity, courage, victory, nemesis). Use this for lookups.
     pub id: String,
-    /// Plain language meaning of this lot in its sign, suitable for chart reports and AI agents. Localized to the requested language.
+    /// One sentence reading this lot in its own sign and house, written for that birth: the same chart always reads the same text. Localized to the requested language.
     pub interpretation: String,
     /// Absolute tropical ecliptic longitude of the lot in degrees (0 to 360).
     pub longitude: f64,
@@ -43629,6 +43827,10 @@ pub struct AnalyzeKarmicLessonsRequest {
     #[serde(rename = "fullName")]
     pub full_name: String,
 }
+/// Path and query parameters of `calculateAshtakavarga`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct CalculateAshtakavargaParams {}
 /// Request body of `calculateBirthDay`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -43664,6 +43866,10 @@ pub struct CalculateChaldeanRequest {
     /// The name to analyze. Chaldean tradition uses the name a person is most known by, not necessarily the full legal birth name. It needs at least one vowel (A, E, I, O, U) and one consonant, since the Soul Urge is read from the vowels and the Personality from the consonants; Y counts as a consonant. A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
     pub name: String,
 }
+/// Path and query parameters of `calculateDrishti`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct CalculateDrishtiParams {}
 /// Request body of `calculateDual`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -43733,6 +43939,10 @@ pub struct CalculateMaturityRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub year: Option<i64>,
 }
+/// Path and query parameters of `calculateParallels`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct CalculateParallelsParams {}
 /// Request body of `calculatePersonalDay`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -43824,13 +44034,13 @@ pub struct CalculatePersonalYearRequest {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculatePersonalYearResponse {
-    /// Practical guidance for navigating the year
+    /// An invitation for the year, offered as a possibility and tied to the Birth Day.
     pub advice: String,
     /// Challenges to navigate
     pub challenges: Vec<String>,
     /// Position in the 9-year cycle
     pub cycle: String,
-    /// Detailed year forecast (200-300 words)
+    /// The Personal Year read against the Birth Day from the birth date sent, in the language set by lang. One birthday reads the same text for the same year.
     pub forecast: String,
     /// Key opportunities in this year
     pub opportunities: Vec<String>,
@@ -44106,6 +44316,10 @@ pub struct GetCenterResponse {
     #[serde(rename = "undefinedMeaning")]
     pub undefined_meaning: String,
 }
+/// Path and query parameters of `getChoghadiya`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetChoghadiyaParams {}
 /// Path and query parameters of `getCitiesByCountry`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -44202,6 +44416,10 @@ pub struct GetDailyCrystalResponse {
     #[serde(rename = "zodiacSigns")]
     pub zodiac_signs: Option<Vec<String>>,
 }
+/// Path and query parameters of `getDailyDreamSymbol`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetDailyDreamSymbolParams {}
 /// Request body of `getDailyDreamSymbol`.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
@@ -44277,6 +44495,14 @@ pub struct GetHaabMonthResponse {
     /// The composed reading of the period, built from its position, its length and its gloss.
     pub reading: String,
 }
+/// Path and query parameters of `getHeliacalVisibility`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetHeliacalVisibilityParams {}
+/// Path and query parameters of `getHora`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetHoraParams {}
 /// Path and query parameters of `getKpAyanamsa`.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
@@ -44291,6 +44517,26 @@ pub struct GetKpAyanamsaParams {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
 }
+/// Path and query parameters of `getKpDailyFinance`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetKpDailyFinanceParams {}
+/// Path and query parameters of `getKpPlanetsInterval`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetKpPlanetsIntervalParams {}
+/// Path and query parameters of `getKpPlanets`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetKpPlanetsParams {}
+/// Path and query parameters of `getKpRasiChanges`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetKpRasiChangesParams {}
+/// Path and query parameters of `getKpSublordChanges`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetKpSublordChangesParams {}
 /// Request body of `getMonthlyTropicalEphemeris`.
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
@@ -44353,6 +44599,10 @@ pub struct GetReadingRequest {
     #[serde(rename = "targetDate", skip_serializing_if = "Option::is_none")]
     pub target_date: Option<String>,
 }
+/// Path and query parameters of `getSymbolLetterCounts`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetSymbolLetterCountsParams {}
 /// Response body of `getTrecena`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -44373,6 +44623,14 @@ pub struct GetTrecenaResponse {
     #[serde(rename = "rulingSignName")]
     pub ruling_sign_name: String,
 }
+/// Path and query parameters of `getUpagrahaPositions`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetUpagrahaPositionsParams {}
+/// Path and query parameters of `getUsageStats`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct GetUsageStatsParams {}
 /// Response body of `getUsageStats`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
@@ -44442,11 +44700,15 @@ pub struct ListCrystalPlanetsResponse {
     /// Alphabetically sorted list of all unique planetary associations. Pass any value to the planet filter on GET /crystals.
     pub planets: Vec<String>,
 }
+/// Path and query parameters of `listLanguages`.
+#[derive(Debug, Clone, Deserialize, Serialize, Default)]
+#[non_exhaustive]
+pub struct ListLanguagesParams {}
 /// Response body of `getRashi`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct RashiResponse {
-    /// Key personality traits and behavioral tendencies of natives born under this rashi.
+    /// What the rashi traditionally signifies: its quality (movable, fixed or dual), element and ruling graha, and its themes in classical Jyotish texts.
     pub characteristics: String,
     /// Approximate sidereal date range when the Sun transits this rashi.
     #[serde(rename = "dateRange")]
@@ -44581,6 +44843,7 @@ impl YearlyForecastReportRequest {
             longitude,
             page: Default::default(),
             readings: Default::default(),
+            save_token: Default::default(),
             time,
             timezone,
             year,
@@ -44617,6 +44880,12 @@ impl YearlyForecastReportRequest {
     #[must_use]
     pub fn with_readings(mut self, value: bool) -> Self {
         self.readings = Some(value);
+        self
+    }
+    /// Sets `saveToken`.
+    #[must_use]
+    pub fn with_save_token(mut self, value: String) -> Self {
+        self.save_token = Some(value);
         self
     }
 }
@@ -44823,6 +45092,7 @@ impl TarotReportRequest {
             page: Default::default(),
             question: Default::default(),
             readings: Default::default(),
+            save_token: Default::default(),
             seed: Default::default(),
             spread: Default::default(),
         }
@@ -44855,6 +45125,12 @@ impl TarotReportRequest {
     #[must_use]
     pub fn with_readings(mut self, value: bool) -> Self {
         self.readings = Some(value);
+        self
+    }
+    /// Sets `saveToken`.
+    #[must_use]
+    pub fn with_save_token(mut self, value: String) -> Self {
+        self.save_token = Some(value);
         self
     }
     /// Sets `seed`.
@@ -44980,6 +45256,7 @@ impl SynastryReportRequest {
             person1,
             person2,
             readings: Default::default(),
+            save_token: Default::default(),
         }
     }
     /// Sets `branding`.
@@ -45010,6 +45287,12 @@ impl SynastryReportRequest {
     #[must_use]
     pub fn with_readings(mut self, value: bool) -> Self {
         self.readings = Some(value);
+        self
+    }
+    /// Sets `saveToken`.
+    #[must_use]
+    pub fn with_save_token(mut self, value: String) -> Self {
+        self.save_token = Some(value);
         self
     }
 }
@@ -45505,6 +45788,7 @@ impl NumerologyReportRequest {
             month,
             page: Default::default(),
             readings: Default::default(),
+            save_token: Default::default(),
             target_date: Default::default(),
             year,
         }
@@ -45537,6 +45821,12 @@ impl NumerologyReportRequest {
     #[must_use]
     pub fn with_readings(mut self, value: bool) -> Self {
         self.readings = Some(value);
+        self
+    }
+    /// Sets `saveToken`.
+    #[must_use]
+    pub fn with_save_token(mut self, value: String) -> Self {
+        self.save_token = Some(value);
         self
     }
     /// Sets `targetDate`.
@@ -45693,6 +45983,7 @@ impl NatalReportRequest {
             node_type: Default::default(),
             page: Default::default(),
             readings: Default::default(),
+            save_token: Default::default(),
             time,
             timezone,
         }
@@ -45731,6 +46022,12 @@ impl NatalReportRequest {
     #[must_use]
     pub fn with_readings(mut self, value: bool) -> Self {
         self.readings = Some(value);
+        self
+    }
+    /// Sets `saveToken`.
+    #[must_use]
+    pub fn with_save_token(mut self, value: String) -> Self {
+        self.save_token = Some(value);
         self
     }
 }
@@ -45877,6 +46174,7 @@ impl MatchmakingReportRequest {
             person1,
             person2,
             readings: Default::default(),
+            save_token: Default::default(),
         }
     }
     /// Sets `ayanamsa`.
@@ -45913,6 +46211,12 @@ impl MatchmakingReportRequest {
     #[must_use]
     pub fn with_readings(mut self, value: bool) -> Self {
         self.readings = Some(value);
+        self
+    }
+    /// Sets `saveToken`.
+    #[must_use]
+    pub fn with_save_token(mut self, value: String) -> Self {
+        self.save_token = Some(value);
         self
     }
 }
@@ -46992,6 +47296,7 @@ impl KundliReportRequest {
             longitude,
             page: Default::default(),
             readings: Default::default(),
+            save_token: Default::default(),
             time,
             timezone: Default::default(),
         }
@@ -47030,6 +47335,12 @@ impl KundliReportRequest {
     #[must_use]
     pub fn with_readings(mut self, value: bool) -> Self {
         self.readings = Some(value);
+        self
+    }
+    /// Sets `saveToken`.
+    #[must_use]
+    pub fn with_save_token(mut self, value: String) -> Self {
+        self.save_token = Some(value);
         self
     }
     /// Sets `timezone`.
@@ -47531,6 +47842,7 @@ impl HumanDesignReportRequest {
             node_type: Default::default(),
             page: Default::default(),
             readings: Default::default(),
+            save_token: Default::default(),
             time,
             timezone,
         }
@@ -47575,6 +47887,12 @@ impl HumanDesignReportRequest {
     #[must_use]
     pub fn with_readings(mut self, value: bool) -> Self {
         self.readings = Some(value);
+        self
+    }
+    /// Sets `saveToken`.
+    #[must_use]
+    pub fn with_save_token(mut self, value: String) -> Self {
+        self.save_token = Some(value);
         self
     }
 }
@@ -52615,6 +52933,18 @@ impl CalculateTransitRequest {
         self
     }
 }
+impl CalculateTransitParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self { lang: Default::default() }
+    }
+    /// Sets `lang`.
+    #[must_use]
+    pub fn with_lang(mut self, value: CalculateTransitParamsLang) -> Self {
+        self.lang = Some(value);
+        self
+    }
+}
 impl CalculateTransitAspectsRequest {
     /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
     pub fn new(natal_chart: CalculateTransitAspectsRequestNatalChart) -> Self {
@@ -54997,6 +55327,7 @@ impl BaziReportRequest {
             longitude: Default::default(),
             page: Default::default(),
             readings: Default::default(),
+            save_token: Default::default(),
             time,
             timezone,
             year,
@@ -55049,6 +55380,12 @@ impl BaziReportRequest {
     #[must_use]
     pub fn with_readings(mut self, value: bool) -> Self {
         self.readings = Some(value);
+        self
+    }
+    /// Sets `saveToken`.
+    #[must_use]
+    pub fn with_save_token(mut self, value: String) -> Self {
+        self.save_token = Some(value);
         self
     }
     /// Sets `yearBoundary`.
@@ -55299,6 +55636,8 @@ impl AspectsRequest {
         Self {
             aspect_types: Default::default(),
             date,
+            latitude: Default::default(),
+            longitude: Default::default(),
             planets: Default::default(),
             time,
             timezone,
@@ -55308,6 +55647,18 @@ impl AspectsRequest {
     #[must_use]
     pub fn with_aspect_types(mut self, value: Vec<String>) -> Self {
         self.aspect_types = Some(value);
+        self
+    }
+    /// Sets `latitude`.
+    #[must_use]
+    pub fn with_latitude(mut self, value: f64) -> Self {
+        self.latitude = Some(value);
+        self
+    }
+    /// Sets `longitude`.
+    #[must_use]
+    pub fn with_longitude(mut self, value: f64) -> Self {
+        self.longitude = Some(value);
         self
     }
     /// Sets `planets`.
@@ -55478,6 +55829,12 @@ impl AnalyzeKarmicLessonsRequest {
         Self { full_name }
     }
 }
+impl CalculateAshtakavargaParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
 impl CalculateBirthDayRequest {
     /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
     pub fn new(day: i64) -> Self {
@@ -55505,6 +55862,12 @@ impl CalculateChaldeanRequest {
     /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
     pub fn new(name: String) -> Self {
         Self { name }
+    }
+}
+impl CalculateDrishtiParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
     }
 }
 impl CalculateDualRequest {
@@ -55614,6 +55977,12 @@ impl CalculateMaturityRequest {
     pub fn with_year(mut self, value: i64) -> Self {
         self.year = Some(value);
         self
+    }
+}
+impl CalculateParallelsParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
     }
 }
 impl CalculatePersonalDayRequest {
@@ -55904,6 +56273,12 @@ impl GenerateNumerologyChartRequest {
         self
     }
 }
+impl GetChoghadiyaParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
 impl GetCitiesByCountryParams {
     /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
     pub fn new(iso2: String) -> Self {
@@ -56032,6 +56407,12 @@ impl GetDailyCrystalRequest {
         self
     }
 }
+impl GetDailyDreamSymbolParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
 impl GetDailyDreamSymbolRequest {
     /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
     pub fn new() -> Self {
@@ -56123,6 +56504,18 @@ impl GetForecastRequest {
         self
     }
 }
+impl GetHeliacalVisibilityParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
+impl GetHoraParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
 impl GetKpAyanamsaParams {
     /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
     pub fn new() -> Self {
@@ -56149,6 +56542,36 @@ impl GetKpAyanamsaParams {
     pub fn with_timezone(mut self, value: String) -> Self {
         self.timezone = Some(value);
         self
+    }
+}
+impl GetKpDailyFinanceParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
+impl GetKpPlanetsIntervalParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
+impl GetKpPlanetsParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
+impl GetKpRasiChangesParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
+impl GetKpSublordChangesParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
     }
 }
 impl GetMonthlyTropicalEphemerisRequest {
@@ -56214,6 +56637,24 @@ impl GetReadingRequest {
         self
     }
 }
+impl GetSymbolLetterCountsParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
+impl GetUpagrahaPositionsParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
+impl GetUsageStatsParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
+    }
+}
 impl ListCountriesParams {
     /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
     pub fn new() -> Self {
@@ -56233,6 +56674,12 @@ impl ListCountriesParams {
     pub fn with_offset(mut self, value: i64) -> Self {
         self.offset = Some(value);
         self
+    }
+}
+impl ListLanguagesParams {
+    /// Builds the value from its required fields, in specification order. Add optional fields with the `with_` setters.
+    pub fn new() -> Self {
+        Self {}
     }
 }
 impl SearchCitiesParams {

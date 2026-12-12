@@ -102,7 +102,7 @@ async fn sends_credentials_sdk_version_and_preserves_url_prefix() {
         assert!(
             client
                 .languages()
-                .list_languages()
+                .list_languages(&Default::default())
                 .await
                 .unwrap()
                 .languages
@@ -129,7 +129,11 @@ async fn custom_http_builder_is_used() {
         .http_client_builder(roxyapi::reqwest::Client::builder().user_agent("fixture-app/1.0"))
         .build()
         .unwrap();
-    client.languages().list_languages().await.unwrap();
+    client
+        .languages()
+        .list_languages(&Default::default())
+        .await
+        .unwrap();
     assert_eq!(
         server.observed()[0].headers["user-agent"],
         "fixture-app/1.0"
@@ -143,7 +147,7 @@ async fn typed_api_error_preserves_status_fields_and_extra_details() {
         server
             .client()
             .languages()
-            .list_languages()
+            .list_languages(&Default::default())
             .await
             .unwrap_err(),
     );
@@ -176,10 +180,22 @@ async fn error_details_carry_allowed_methods_and_path_suggestions() {
     ])
     .await;
     let client = server.client();
-    let method = api_error(client.languages().list_languages().await.unwrap_err());
+    let method = api_error(
+        client
+            .languages()
+            .list_languages(&Default::default())
+            .await
+            .unwrap_err(),
+    );
     assert_eq!(method.code, "method_not_allowed");
     assert_eq!(method.details["allow"], serde_json::json!(["POST"]));
-    let missing = api_error(client.languages().list_languages().await.unwrap_err());
+    let missing = api_error(
+        client
+            .languages()
+            .list_languages(&Default::default())
+            .await
+            .unwrap_err(),
+    );
     assert_eq!(missing.code, "not_found");
     assert_eq!(missing.details["suggestions"][0], "/api/v2/languages");
 }
@@ -190,7 +206,7 @@ async fn non_json_http_error_uses_safe_status_fallback() {
     let error = api_error(
         retrying(&server, RetryPolicy::new(0))
             .languages()
-            .list_languages()
+            .list_languages(&Default::default())
             .await
             .unwrap_err(),
     );
@@ -207,7 +223,7 @@ async fn decode_error_keeps_status_and_raw_body() {
     let error = server
         .client()
         .languages()
-        .list_languages()
+        .list_languages(&Default::default())
         .await
         .unwrap_err();
     match &error {
@@ -238,7 +254,7 @@ async fn display_never_repeats_the_source_message() {
     let api = server
         .client()
         .languages()
-        .list_languages()
+        .list_languages(&Default::default())
         .await
         .unwrap_err();
     assert!(std::error::Error::source(&api).is_none());
@@ -248,7 +264,11 @@ async fn display_never_repeats_the_source_message() {
         .retry_policy(RetryPolicy::new(0))
         .build()
         .unwrap();
-    let transport = client.languages().list_languages().await.unwrap_err();
+    let transport = client
+        .languages()
+        .list_languages(&Default::default())
+        .await
+        .unwrap_err();
     assert!(matches!(transport, Error::Http(_)));
     assert!(std::error::Error::source(&transport).is_some());
     assert_chain_has_no_repeats(&transport);
@@ -262,7 +282,12 @@ async fn default_client_retries_twice_and_new_zero_opts_out() {
         Reply::new(200, LANGUAGES),
     ])
     .await;
-    server.client().languages().list_languages().await.unwrap();
+    server
+        .client()
+        .languages()
+        .list_languages(&Default::default())
+        .await
+        .unwrap();
     let requests = server.observed();
     assert_eq!(requests.len(), 3);
     // Default full jitter: up to 500 milliseconds, then up to one second.
@@ -274,7 +299,7 @@ async fn default_client_retries_twice_and_new_zero_opts_out() {
     let error = api_error(
         retrying(&server, RetryPolicy::new(0))
             .languages()
-            .list_languages()
+            .list_languages(&Default::default())
             .await
             .unwrap_err(),
     );
@@ -295,7 +320,7 @@ async fn opt_in_retries_use_jittered_delays_within_the_backoff_ceiling() {
     .await;
     retrying(&server, policy(5))
         .languages()
-        .list_languages()
+        .list_languages(&Default::default())
         .await
         .unwrap();
     let requests = server.observed();
@@ -322,14 +347,22 @@ async fn connect_failures_before_sending_are_retried() {
         .retry_policy(policy(50))
         .build()
         .unwrap();
-    client.languages().list_languages().await.unwrap();
+    client
+        .languages()
+        .list_languages(&Default::default())
+        .await
+        .unwrap();
     assert_eq!(late.await.unwrap().observed().len(), 1);
     let without_retries = Roxy::builder(FIXTURE_KEY)
         .base_url(format!("http://{}", closed_address()))
         .retry_policy(RetryPolicy::new(0))
         .build()
         .unwrap();
-    match without_retries.languages().list_languages().await {
+    match without_retries
+        .languages()
+        .list_languages(&Default::default())
+        .await
+    {
         Err(Error::Http(error)) => assert!(error.is_connect()),
         other => panic!("expected a connect error, received {other:?}"),
     }
@@ -341,7 +374,7 @@ async fn retries_stop_when_retry_count_is_exhausted() {
     let error = api_error(
         retrying(&server, policy(2))
             .languages()
-            .list_languages()
+            .list_languages(&Default::default())
             .await
             .unwrap_err(),
     );
@@ -357,7 +390,7 @@ async fn client_errors_and_other_server_errors_are_not_retried() {
         let error = api_error(
             retrying(&server, policy(2))
                 .languages()
-                .list_languages()
+                .list_languages(&Default::default())
                 .await
                 .unwrap_err(),
         );
@@ -376,7 +409,7 @@ async fn retry_after_seconds_are_respected_with_bounded_padding() {
     .await;
     retrying(&server, policy(1).with_max_delay(Duration::from_secs(2)))
         .languages()
-        .list_languages()
+        .list_languages(&Default::default())
         .await
         .unwrap();
     let requests = server.observed();
@@ -398,7 +431,7 @@ async fn retry_after_http_dates_are_respected() {
     .await;
     retrying(&server, policy(1).with_max_delay(Duration::from_secs(3)))
         .languages()
-        .list_languages()
+        .list_languages(&Default::default())
         .await
         .unwrap();
     let requests = server.observed();
@@ -417,7 +450,7 @@ async fn retry_after_beyond_delay_cap_never_retries_early() {
         let error = api_error(
             retrying(&server, policy(2))
                 .languages()
-                .list_languages()
+                .list_languages(&Default::default())
                 .await
                 .unwrap_err(),
         );
@@ -438,7 +471,7 @@ async fn retry_after_is_exposed_when_retries_are_disabled() {
     let error = api_error(
         retrying(&server, RetryPolicy::new(0))
             .languages()
-            .list_languages()
+            .list_languages(&Default::default())
             .await
             .unwrap_err(),
     );
@@ -455,7 +488,13 @@ async fn a_wait_past_the_deadline_returns_the_api_error() {
         .build()
         .unwrap();
     let started = std::time::Instant::now();
-    let error = api_error(client.languages().list_languages().await.unwrap_err());
+    let error = api_error(
+        client
+            .languages()
+            .list_languages(&Default::default())
+            .await
+            .unwrap_err(),
+    );
     assert!(started.elapsed() < Duration::from_millis(200));
     assert_eq!(error.status, 503);
     assert_eq!(error.error_code(), ErrorCode::ComputeSaturated);
@@ -474,7 +513,7 @@ async fn overall_deadline_includes_response_body() {
         .build()
         .unwrap();
     assert!(matches!(
-        client.languages().list_languages().await,
+        client.languages().list_languages(&Default::default()).await,
         Err(Error::Timeout)
     ));
 }
@@ -490,7 +529,7 @@ async fn transport_timeout_is_not_retried() {
         .retry_policy(policy(2))
         .build()
         .unwrap();
-    match client.languages().list_languages().await {
+    match client.languages().list_languages(&Default::default()).await {
         Err(Error::Http(error)) => {
             assert!(error.is_timeout());
             assert!(error.url().is_none());
@@ -517,7 +556,14 @@ async fn redirects_are_returned_without_forwarding_credentials() {
         .build()
         .unwrap();
     assert_eq!(
-        api_error(client.languages().list_languages().await.unwrap_err()).status,
+        api_error(
+            client
+                .languages()
+                .list_languages(&Default::default())
+                .await
+                .unwrap_err()
+        )
+        .status,
         302
     );
     assert!(target.observed().is_empty());

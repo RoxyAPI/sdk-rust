@@ -569,7 +569,7 @@ async fn angel_numbers(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
 /// Current API usage.
 /// Read the plan and remaining monthly allowance for an account dashboard.
 async fn usage(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
-    let usage = roxy.usage().get_usage_stats().await?;
+    let usage = roxy.usage().get_usage_stats(&Default::default()).await?;
     println!(
         "Plan: {}, remaining this month: {}",
         usage.plan, usage.remaining_this_month
@@ -580,7 +580,7 @@ async fn usage(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
 /// Supported languages and translated form labels.
 /// Discover available locales and localize input labels without changing wire values.
 async fn languages(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
-    let supported = roxy.languages().list_languages().await?;
+    let supported = roxy.languages().list_languages(&Default::default()).await?;
     for language in &supported.languages {
         println!("{}: {}", language.code, language.native_name);
     }

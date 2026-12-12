@@ -895,7 +895,7 @@ Read the plan and remaining monthly allowance for an account dashboard.
 #     place: types::SearchCitiesResponseCitiesItem,
 # }
 async fn usage(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
-    let usage = roxy.usage().get_usage_stats().await?;
+    let usage = roxy.usage().get_usage_stats(&Default::default()).await?;
     println!(
         "Plan: {}, remaining this month: {}",
         usage.plan, usage.remaining_this_month
@@ -918,7 +918,7 @@ Discover available locales and localize input labels without changing wire value
 #     place: types::SearchCitiesResponseCitiesItem,
 # }
 async fn languages(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
-    let supported = roxy.languages().list_languages().await?;
+    let supported = roxy.languages().list_languages(&Default::default()).await?;
     for language in &supported.languages {
         println!("{}: {}", language.code, language.native_name);
     }
@@ -1032,7 +1032,7 @@ Every error returns `{ error, code, doc_url }`. Switch on `code`; `error` is rea
 use roxyapi::{Error, ErrorCode, Roxy};
 
 # async fn run(roxy: Roxy) -> Result<(), Box<dyn std::error::Error>> {
-match roxy.languages().list_languages().await {
+match roxy.languages().list_languages(&Default::default()).await {
     Ok(languages) => println!("{} languages", languages.languages.len()),
     Err(Error::Api(error)) => match error.error_code() {
         ErrorCode::RateLimitPerMinute | ErrorCode::ComputeSaturated => {

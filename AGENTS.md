@@ -121,7 +121,7 @@ let life_path = roxy
     .numerology()
     .calculate_life_path(&Default::default(), &types::CalculateLifePathRequest::new(1990, 1, 15))
     .await?;
-let languages = roxy.languages().list_languages().await?;
+let languages = roxy.languages().list_languages(&Default::default()).await?;
 ```
 
 ### Multi-language via `with_lang`
@@ -132,7 +132,7 @@ Ten languages, `en` by default:
 `en`, `tr`, `de`, `es`, `hi`, `pt`, `fr`, `ru`, `zh-Hans`, `zh-Hant`
 <!-- END:LANGS -->
 
-Set the response language with the enum named after the operation: `GetDailyHoroscopeParams::new(GetDailyHoroscopeParamsSign::Aries).with_lang(GetDailyHoroscopeParamsLang::Hi)`. English-only: dreams, location, usage. The two Chinese scripts (`zh-Hans`, `zh-Hant`) currently ship on Chinese astrology and feng shui; every other domain answers those codes in English per field. To list supported codes at runtime, call `roxy.languages().list_languages()`.
+Set the response language with the enum named after the operation: `GetDailyHoroscopeParams::new(GetDailyHoroscopeParamsSign::Aries).with_lang(GetDailyHoroscopeParamsLang::Hi)`. English-only: dreams, location, usage. The two Chinese scripts (`zh-Hans`, `zh-Hant`) currently ship on Chinese astrology and feng shui; every other domain answers those codes in English per field. To list supported codes at runtime, call `roxy.languages().list_languages(&Default::default())`.
 
 ## Common tasks
 
@@ -929,7 +929,7 @@ Read the plan and remaining monthly allowance for an account dashboard.
 #     place: types::SearchCitiesResponseCitiesItem,
 # }
 async fn usage(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
-    let usage = roxy.usage().get_usage_stats().await?;
+    let usage = roxy.usage().get_usage_stats(&Default::default()).await?;
     println!(
         "Plan: {}, remaining this month: {}",
         usage.plan, usage.remaining_this_month
@@ -952,7 +952,7 @@ Discover available locales and localize input labels without changing wire value
 #     place: types::SearchCitiesResponseCitiesItem,
 # }
 async fn languages(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
-    let supported = roxy.languages().list_languages().await?;
+    let supported = roxy.languages().list_languages(&Default::default()).await?;
     for language in &supported.languages {
         println!("{}: {}", language.code, language.native_name);
     }
@@ -1015,17 +1015,17 @@ async fn languages(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
 | `listPlanetMeanings` | `astrology().list_planet_meanings(params)` |
 | `listZodiacSigns` | `astrology().list_zodiac_signs(params)` |
 | `calculateArudhaPadas` | `vedic_astrology().calculate_arudha_padas(params, body)` |
-| `calculateAshtakavarga` | `vedic_astrology().calculate_ashtakavarga(body)` |
+| `calculateAshtakavarga` | `vedic_astrology().calculate_ashtakavarga(params, body)` |
 | `calculateBhavChalit` | `vedic_astrology().calculate_bhav_chalit(params, body)` |
 | `calculateBhavaBala` | `vedic_astrology().calculate_bhava_bala(params, body)` |
 | `calculateCharaKarakas` | `vedic_astrology().calculate_chara_karakas(params, body)` |
 | `calculateDashakoot` | `vedic_astrology().calculate_dashakoot(params, body)` |
-| `calculateDrishti` | `vedic_astrology().calculate_drishti(body)` |
+| `calculateDrishti` | `vedic_astrology().calculate_drishti(params, body)` |
 | `calculateGunMilan` | `vedic_astrology().calculate_gun_milan(params, body)` |
 | `calculatePapasamyam` | `vedic_astrology().calculate_papasamyam(params, body)` |
-| `calculateParallels` | `vedic_astrology().calculate_parallels(body)` |
+| `calculateParallels` | `vedic_astrology().calculate_parallels(params, body)` |
 | `calculateShadbala` | `vedic_astrology().calculate_shadbala(params, body)` |
-| `calculateTransit` | `vedic_astrology().calculate_transit(body)` |
+| `calculateTransit` | `vedic_astrology().calculate_transit(params, body)` |
 | `castKpHoraryChart` | `vedic_astrology().cast_kp_horary_chart(params, body)` |
 | `checkKalsarpaDosha` | `vedic_astrology().check_kalsarpa_dosha(params, body)` |
 | `checkManglikDosha` | `vedic_astrology().check_manglik_dosha(params, body)` |
@@ -1037,21 +1037,21 @@ async fn languages(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
 | `generateNavamsa` | `vedic_astrology().generate_navamsa(params, body)` |
 | `getAvastha` | `vedic_astrology().get_avastha(params)` |
 | `getBasicPanchang` | `vedic_astrology().get_basic_panchang(params, body)` |
-| `getChoghadiya` | `vedic_astrology().get_choghadiya(body)` |
+| `getChoghadiya` | `vedic_astrology().get_choghadiya(params, body)` |
 | `getCurrentDasha` | `vedic_astrology().get_current_dasha(params, body)` |
 | `getDetailedPanchang` | `vedic_astrology().get_detailed_panchang(params, body)` |
 | `getEclipticCrossings` | `vedic_astrology().get_ecliptic_crossings(params, body)` |
-| `getHeliacalVisibility` | `vedic_astrology().get_heliacal_visibility(body)` |
-| `getHora` | `vedic_astrology().get_hora(body)` |
+| `getHeliacalVisibility` | `vedic_astrology().get_heliacal_visibility(params, body)` |
+| `getHora` | `vedic_astrology().get_hora(params, body)` |
 | `getKpAyanamsa` | `vedic_astrology().get_kp_ayanamsa(params)` |
 | `getKpCusps` | `vedic_astrology().get_kp_cusps(params, body)` |
-| `getKpDailyFinance` | `vedic_astrology().get_kp_daily_finance(body)` |
-| `getKpPlanets` | `vedic_astrology().get_kp_planets(body)` |
-| `getKpPlanetsInterval` | `vedic_astrology().get_kp_planets_interval(body)` |
-| `getKpRasiChanges` | `vedic_astrology().get_kp_rasi_changes(body)` |
+| `getKpDailyFinance` | `vedic_astrology().get_kp_daily_finance(params, body)` |
+| `getKpPlanets` | `vedic_astrology().get_kp_planets(params, body)` |
+| `getKpPlanetsInterval` | `vedic_astrology().get_kp_planets_interval(params, body)` |
+| `getKpRasiChanges` | `vedic_astrology().get_kp_rasi_changes(params, body)` |
 | `getKpRulingInterval` | `vedic_astrology().get_kp_ruling_interval(params, body)` |
 | `getKpRulingPlanets` | `vedic_astrology().get_kp_ruling_planets(params, body)` |
-| `getKpSublordChanges` | `vedic_astrology().get_kp_sublord_changes(body)` |
+| `getKpSublordChanges` | `vedic_astrology().get_kp_sublord_changes(params, body)` |
 | `getLunarAspects` | `vedic_astrology().get_lunar_aspects(params, body)` |
 | `getMajorDashas` | `vedic_astrology().get_major_dashas(params, body)` |
 | `getMonthlyAspects` | `vedic_astrology().get_monthly_aspects(params, body)` |
@@ -1065,7 +1065,7 @@ async fn languages(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
 | `getRashi` | `vedic_astrology().get_rashi(params)` |
 | `getSookshmaDashas` | `vedic_astrology().get_sookshma_dashas(params, body)` |
 | `getSubDashas` | `vedic_astrology().get_sub_dashas(params, body)` |
-| `getUpagrahaPositions` | `vedic_astrology().get_upagraha_positions(body)` |
+| `getUpagrahaPositions` | `vedic_astrology().get_upagraha_positions(params, body)` |
 | `getVedicDailyReading` | `vedic_astrology().get_vedic_daily_reading(params, body)` |
 | `getYoga` | `vedic_astrology().get_yoga(params)` |
 | `listAvasthas` | `vedic_astrology().list_avasthas(params)` |
@@ -1221,10 +1221,10 @@ async fn languages(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
 | `listCrystalPlanets` | `crystals().list_crystal_planets(params)` |
 | `listCrystals` | `crystals().list_crystals(params)` |
 | `searchCrystals` | `crystals().search_crystals(params)` |
-| `getDailyDreamSymbol` | `dreams().get_daily_dream_symbol(body)` |
+| `getDailyDreamSymbol` | `dreams().get_daily_dream_symbol(params, body)` |
 | `getDreamSymbol` | `dreams().get_dream_symbol(params)` |
 | `getRandomSymbols` | `dreams().get_random_symbols(params)` |
-| `getSymbolLetterCounts` | `dreams().get_symbol_letter_counts()` |
+| `getSymbolLetterCounts` | `dreams().get_symbol_letter_counts(params)` |
 | `searchDreamSymbols` | `dreams().search_dream_symbols(params)` |
 | `analyzeNumberSequence` | `angel_numbers().analyze_number_sequence(params)` |
 | `getAngelNumber` | `angel_numbers().get_angel_number(params)` |
@@ -1233,7 +1233,7 @@ async fn languages(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
 | `getCitiesByCountry` | `location().get_cities_by_country(params)` |
 | `listCountries` | `location().list_countries(params)` |
 | `searchCities` | `location().search_cities(params)` |
-| `getUsageStats` | `usage().get_usage_stats()` |
+| `getUsageStats` | `usage().get_usage_stats(params)` |
 | `generateBaziReport` | `reports().generate_bazi_report(params, body)` |
 | `generateHumanDesignReport` | `reports().generate_human_design_report(params, body)` |
 | `generateKundliReport` | `reports().generate_kundli_report(params, body)` |
@@ -1244,7 +1244,7 @@ async fn languages(roxy: &Roxy) -> Result<(), Box<dyn Error>> {
 | `generateTarotReport` | `reports().generate_tarot_report(params, body)` |
 | `generateYearlyForecastReport` | `reports().generate_yearly_forecast_report(params, body)` |
 | `getFieldLabels` | `languages().get_field_labels(params)` |
-| `listLanguages` | `languages().list_languages()` |
+| `listLanguages` | `languages().list_languages(params)` |
 <!-- END:METHODS -->
 
 ## Field formats that trip agents

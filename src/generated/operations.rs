@@ -12,7 +12,7 @@ impl crate::Roxy {
 impl Astrology<'_> {
     /// Arabic lots calculator - seven Hermetic parts including Part of Fortune and Spirit
     ///
-    /// Calculate the seven Hermetic lots (Arabic parts) for any birth moment. The lots are the Part of Fortune, Part of Spirit, Eros, Necessity, Courage, Victory, and Nemesis. Each lot is a sensitive point projected by arc from the Ascendant, with the day or night formula applied automatically from the chart sect. Returns the zodiac sign, degree, exact longitude, the arc used, and a plain language interpretation per lot, for Hellenistic and traditional astrology apps. Built on accurate tropical chart positions, no astronomy expertise needed.
+    /// Calculate the seven Hermetic lots (Arabic parts) for any birth moment. The lots are the Part of Fortune, Part of Spirit, Eros, Necessity, Courage, Victory, and Nemesis. Each lot is a sensitive point projected by arc from the Ascendant, with the day or night formula applied automatically from the chart sect. Returns the zodiac sign, degree, exact longitude, the arc used, and a written reading per lot by its sign and house and a whole-chart summary, for Hellenistic and traditional astrology apps. Built on accurate tropical chart positions, no astronomy expertise needed.
     ///
     /// `POST /astrology/arabic-lots`
     pub async fn calculate_arabic_lots(
@@ -33,7 +33,7 @@ impl Astrology<'_> {
     }
     /// Calculate planetary aspects - Aspect finder for any date and time
     ///
-    /// Calculate all major and minor aspects between planets for any date and time. Finds conjunctions (0°), oppositions (180°), trines (120°), squares (90°), sextiles (60°), and minor aspects. Returns aspect type, exact angle, orb, applying/separating status, and strength (0-100). Filter by specific planets or aspect types. Perfect for aspect tables, transit analysis, and aspect pattern detection. Uses standard Western astrology orbs.
+    /// Calculate all major and minor aspects between planets for any date and time. Finds conjunctions (0°), oppositions (180°), trines (120°), squares (90°), sextiles (60°), and minor aspects. Returns aspect type, exact angle, orb, applying/separating status, and strength (0-100). Each aspect carries a reading of that pair for this birth, and one whole-chart line reads the balance of the aspects. Filter by specific planets or aspect types. Perfect for aspect tables, transit analysis, and aspect pattern detection. Uses standard Western astrology orbs.
     ///
     /// `POST /astrology/aspects`
     pub async fn calculate_aspects(
@@ -276,7 +276,7 @@ impl Astrology<'_> {
     }
     /// Black Moon Lilith calculator - mean and true lunar apogee in the natal chart
     ///
-    /// Calculate Black Moon Lilith for any birth chart, both the mean lunar apogee, the steady and most widely used point, and the true or osculating apogee, the exact position that can shift sign and turn retrograde. Returns the zodiac sign, degree, house, ecliptic longitude and latitude, daily speed, retrograde flag, and a plain language interpretation for each variant. Built for natal astrology apps and AI agents exploring the wild, suppressed, and reclaimed self that Lilith represents.
+    /// Calculate Black Moon Lilith for any birth chart, both the mean lunar apogee, the steady and most widely used point, and the true or osculating apogee, the exact position that can shift sign and turn retrograde. Returns the zodiac sign, degree, house, ecliptic longitude and latitude, daily speed and retrograde flag for each variant, a Lilith reading by sign and house, a line on what the true apogee adds beside the mean, and a whole-chart summary. Built for natal astrology apps and AI agents exploring the independent, instinctive self that Lilith represents.
     ///
     /// `POST /astrology/lilith`
     pub async fn generate_lilith(
@@ -945,8 +945,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/ashtakavarga`
     pub async fn calculate_ashtakavarga(
         &self,
+        params: &types::CalculateAshtakavargaParams,
         body: &types::AshtakavargaRequest,
     ) -> Result<types::AshtakavargaResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(reqwest::Method::POST, &["vedic-astrology", "ashtakavarga"])?;
@@ -1057,8 +1059,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/aspects`
     pub async fn calculate_drishti(
         &self,
+        params: &types::CalculateDrishtiParams,
         body: &types::CalculateDrishtiRequest,
     ) -> Result<types::CalculateDrishtiResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(reqwest::Method::POST, &["vedic-astrology", "aspects"])?;
@@ -1117,8 +1121,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/parallels`
     pub async fn calculate_parallels(
         &self,
+        params: &types::CalculateParallelsParams,
         body: &types::CalculateParallelsRequest,
     ) -> Result<types::CalculateParallelsResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(reqwest::Method::POST, &["vedic-astrology", "parallels"])?;
@@ -1148,16 +1154,22 @@ impl VedicAstrology<'_> {
     }
     /// Transit Analysis - Compare current planets to natal chart (Gochar)
     ///
-    /// Analyze planetary transits (Gochar) over natal chart positions. Each transiting graha comes back with TWO whole-sign house numbers, because the two readings answer different questions: houseFromMoon is counted from the natal Moon sign (Janma Rashi), which is the reference classical Gochara uses, and natalHouse is counted from the Lagna. Also returns graha drishti onto the natal grahas (7th for every graha, plus Mars 4th and 8th, Jupiter 5th and 9th, Saturn 3rd and 10th), degree-based angular aspects with orbs, the Gochara Kaksha verdict, and highlighted transits from the slow-moving grahas (Jupiter, Saturn, Rahu, Ketu). Essential for timing predictions, event forecasting, and understanding current planetary influences. Transit analysis API, gochar calculator, vedic transit predictions, Chandra Lagna gochara, graha drishti.
+    /// Analyze planetary transits (Gochar) over natal chart positions. Each transiting graha comes back with TWO whole-sign house numbers, because the two readings answer different questions: houseFromMoon is counted from the natal Moon sign (Janma Rashi), which is the reference classical Gochara uses, and natalHouse is counted from the Lagna. Also returns graha drishti onto the natal grahas (7th for every graha, plus Mars 4th and 8th, Jupiter 5th and 9th, Saturn 3rd and 10th), degree-based angular aspects with orbs, the Gochara Kaksha verdict, and highlighted transits from the slow-moving grahas (Jupiter, Saturn, Rahu, Ketu). The interpretation reads the whole gochara from the natal Moon, and each highlighted transit carries its own reading with the months its graha entered and leaves the sign, in the requested language. Essential for timing predictions, event forecasting, and understanding current planetary influences. Transit analysis API, gochar calculator, vedic transit predictions, Chandra Lagna gochara, graha drishti.
     ///
     /// `POST /vedic-astrology/transit`
     pub async fn calculate_transit(
         &self,
+        params: &types::CalculateTransitParams,
         body: &types::CalculateTransitRequest,
     ) -> Result<types::CalculateTransitResponse, crate::Error> {
         let request = self
             .0
             .request(reqwest::Method::POST, &["vedic-astrology", "transit"])?;
+        let request = if let Some(value) = &params.lang {
+            request.query(&[("lang", value)])
+        } else {
+            request
+        };
         let request = request.json(body);
         self.0.send(request).await
     }
@@ -1299,7 +1311,7 @@ impl VedicAstrology<'_> {
     }
     /// Get divisional chart (Varga) - D2 to D60 Calculator
     ///
-    /// Calculate any Vedic divisional chart (Varga) from D2 Hora to D60 Shashtiamsa. Divisional charts divide each zodiac sign into smaller segments to reveal detailed insights about specific life areas: wealth (D2), siblings (D3), property (D4), children (D7), marriage (D9), career (D10), parents (D12), vehicles (D16), spirituality (D20), education (D24), strength (D27), misfortunes (D30), merit (D40), character (D45), and past life karma (D60). Based on Brihat Parashara Hora Shastra (BPHS) Shodasha Varga system. Detects Vargottama planets (same sign in D1 and selected chart).
+    /// Calculate any Vedic divisional chart (Varga) from D2 Hora to D60 Shashtiamsa. Divisional charts divide each zodiac sign into smaller segments to reveal detailed insights about specific life areas: wealth (D2), siblings (D3), property (D4), children (D7), marriage (D9), career (D10), parents (D12), vehicles (D16), spirituality (D20), education (D24), strength (D27), misfortunes (D30), merit (D40), character (D45), and past life karma (D60). Based on Brihat Parashara Hora Shastra (BPHS) Shodasha Varga system. Detects Vargottama planets (same sign in D1 and selected chart). Every chart carries a reading written for this birth: the division read through its own Lagna, Lagna lord, dignities and Vargottama grahas for the life area it serves.
     ///
     /// `POST /vedic-astrology/divisional-chart`
     pub async fn generate_divisional_chart(
@@ -1413,8 +1425,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/panchang/choghadiya`
     pub async fn get_choghadiya(
         &self,
+        params: &types::GetChoghadiyaParams,
         body: &types::GetChoghadiyaRequest,
     ) -> Result<types::GetChoghadiyaResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(
@@ -1502,8 +1516,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/heliacal`
     pub async fn get_heliacal_visibility(
         &self,
+        params: &types::GetHeliacalVisibilityParams,
         body: &types::HeliacalRequest,
     ) -> Result<types::HeliacalResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(reqwest::Method::POST, &["vedic-astrology", "heliacal"])?;
@@ -1517,8 +1533,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/panchang/hora`
     pub async fn get_hora(
         &self,
+        params: &types::GetHoraParams,
         body: &types::GetHoraRequest,
     ) -> Result<types::GetHoraResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(reqwest::Method::POST, &["vedic-astrology", "panchang", "hora"])?;
@@ -1587,8 +1605,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/kp/daily-finance`
     pub async fn get_kp_daily_finance(
         &self,
+        params: &types::GetKpDailyFinanceParams,
         body: &types::KPDailyFinanceRequest,
     ) -> Result<types::KPDailyFinanceResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(
@@ -1605,8 +1625,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/kp/planets`
     pub async fn get_kp_planets(
         &self,
+        params: &types::GetKpPlanetsParams,
         body: &types::KPPlanetsRequest,
     ) -> Result<types::KPPlanetsResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(reqwest::Method::POST, &["vedic-astrology", "kp", "planets"])?;
@@ -1620,8 +1642,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/kp/planets-interval`
     pub async fn get_kp_planets_interval(
         &self,
+        params: &types::GetKpPlanetsIntervalParams,
         body: &types::KPPlanetsIntervalRequest,
     ) -> Result<types::KPPlanetsIntervalResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(
@@ -1638,8 +1662,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/kp/rasi-changes`
     pub async fn get_kp_rasi_changes(
         &self,
+        params: &types::GetKpRasiChangesParams,
         body: &types::KPRasiChangesRequest,
     ) -> Result<types::KPRasiChangesResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(reqwest::Method::POST, &["vedic-astrology", "kp", "rasi-changes"])?;
@@ -1711,8 +1737,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/kp/sublord-changes`
     pub async fn get_kp_sublord_changes(
         &self,
+        params: &types::GetKpSublordChangesParams,
         body: &types::KPSublordChangesRequest,
     ) -> Result<types::KPSublordChangesResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(
@@ -1861,7 +1889,7 @@ impl VedicAstrology<'_> {
     }
     /// Get Nakshatra by ID - Lunar Mansion Detail
     ///
-    /// Get detailed information for a single nakshatra (lunar mansion) by its ID slug, one of the 27 nakshatras of Vedic astrology. Returns name, zodiac range, ruling planet, presiding deity, symbol, personality characteristics, and traditional remedies including mantras, gemstones, and rituals.
+    /// Get detailed information for a single nakshatra (lunar mansion) by its ID slug, one of the 27 nakshatras of Vedic astrology. Returns name, zodiac range, ruling planet, presiding deity, symbol, significations, and traditional remedies including mantras, gemstones, and rituals.
     ///
     /// `GET /vedic-astrology/nakshatras/{id}`
     pub async fn get_nakshatra(
@@ -1980,7 +2008,7 @@ impl VedicAstrology<'_> {
     }
     /// Get Rashi by ID - Vedic Zodiac Sign Detail
     ///
-    /// Get detailed information for a single rashi (zodiac sign) by its Vedic ID slug. Returns Sanskrit name, Western equivalent, sidereal date range, symbol, governing Aditya, and personality characteristics.
+    /// Get detailed information for a single rashi (zodiac sign) by its Vedic ID slug. Returns Sanskrit name, Western equivalent, sidereal date range, symbol, governing Aditya, and traditional significations.
     ///
     /// `GET /vedic-astrology/rashis/{id}`
     pub async fn get_rashi(
@@ -2074,8 +2102,10 @@ impl VedicAstrology<'_> {
     /// `POST /vedic-astrology/upagraha`
     pub async fn get_upagraha_positions(
         &self,
+        params: &types::GetUpagrahaPositionsParams,
         body: &types::UpagrahaRequest,
     ) -> Result<types::UpagrahaResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(reqwest::Method::POST, &["vedic-astrology", "upagraha"])?;
@@ -2154,7 +2184,7 @@ impl VedicAstrology<'_> {
     }
     /// List all 27 Nakshatras - Lunar Mansions Reference
     ///
-    /// Get the complete list of 27 nakshatras (lunar mansions) in Vedic astrology. Returns names, zodiac ranges, ruling planets, presiding deities, symbols, personality characteristics, and traditional remedies (mantras, gemstones, rituals) for each nakshatra from Ashwini to Revati. Essential for nakshatra lookup tables, dasha period calculations, muhurta selection, and astrology app reference data.
+    /// Get the complete list of 27 nakshatras (lunar mansions) in Vedic astrology. Returns names, zodiac ranges, ruling planets, presiding deities, symbols, significations, and traditional remedies (mantras, gemstones, rituals) for each nakshatra from Ashwini to Revati. Essential for nakshatra lookup tables, dasha period calculations, muhurta selection, and astrology app reference data.
     ///
     /// `GET /vedic-astrology/nakshatras`
     pub async fn list_nakshatras(
@@ -2173,7 +2203,7 @@ impl VedicAstrology<'_> {
     }
     /// List all 12 Rashis - Vedic Zodiac Signs Reference
     ///
-    /// Get the complete list of 12 rashis (zodiac signs) in Vedic astrology. Returns Sanskrit names, Western equivalents, sidereal date ranges, symbols, governing Adityas, and personality characteristics for each rashi. Reference data for Mesha through Meen. Essential for zodiac sign lookup tables, astrology apps, and rashi-based UI components.
+    /// Get the complete list of 12 rashis (zodiac signs) in Vedic astrology. Returns Sanskrit names, Western equivalents, sidereal date ranges, symbols, governing Adityas, and traditional significations for each rashi. Reference data for Mesha through Meen. Essential for zodiac sign lookup tables, astrology apps, and rashi-based UI components.
     ///
     /// `GET /vedic-astrology/rashis`
     pub async fn list_rashis(
@@ -2379,7 +2409,7 @@ impl HumanDesign<'_> {
     }
     /// Calculate Human Design connection chart - Two-person composite bodygraph compatibility
     ///
-    /// Calculate a Human Design connection chart by overlaying two bodygraphs. For each of the 36 channels the dynamic between the two people is classified as electromagnetic, dominance, compromise, or companionship, the four mechanics of how two designs meet. Returns every active gate for each person, including hanging gates, the nine centers as defined or open in the combined bodygraph with which person defines each, the combined definition, and a count of each dynamic. Built for relationship, dating, and coaching tools.
+    /// Calculate a Human Design connection chart by overlaying two bodygraphs. For each of the 36 channels the dynamic between the two people is classified as electromagnetic, dominance, compromise, or companionship, the four mechanics of how two designs meet. Returns every active gate for each person, including hanging gates, the nine centers as defined or open in the combined bodygraph with which person defines each, the combined definition, a count of each dynamic, and a second-person reading of the pair. Built for relationship, dating, and coaching tools.
     ///
     /// `POST /human-design/connection`
     pub async fn calculate_connection(
@@ -2419,7 +2449,7 @@ impl HumanDesign<'_> {
     }
     /// Calculate Human Design Penta - Small-group BG5 operating system for three to five people
     ///
-    /// Calculate the Human Design Penta (BG5, Base Group 5) for a small group of three to five people. The Penta is a trans-auric form built from a fixed set of six channels running only between the Sacral, the G Center, and the Throat. It reports which of the twelve Penta gates are filled and by whom, which of the six channels are defined Strengths, the upper leadership channels versus the lower generative channels, the 2/14 material core, and the functional gaps where no member supplies a role. Built for team, family, and group analysis tools. Below three people no Penta forms and above five a second Penta emerges, so the group size must be three to five.
+    /// Calculate the Human Design Penta (BG5, Base Group 5) for a small group of three to five people. The Penta is a trans-auric form built from a fixed set of six channels running only between the Sacral, the G Center, and the Throat. It reports which of the twelve Penta gates are filled and by whom, which of the six channels are defined Strengths, the upper leadership channels versus the lower generative channels, the 2/14 material core, the functional gaps where no member supplies a role, and a second-person reading of the group. Built for team, family, and group analysis tools. Below three people no Penta forms and above five a second Penta emerges, so the group size must be three to five.
     ///
     /// `POST /human-design/penta`
     pub async fn calculate_penta(
@@ -2478,7 +2508,7 @@ impl HumanDesign<'_> {
     }
     /// Calculate Human Design Variables - The four arrows and Color, Tone, Base substructure
     ///
-    /// Calculate the four Human Design Variable arrows for a birth moment: Determination and Environment on the design side, Perspective and Motivation on the personality side. Each arrow returns its Color, Tone, and Base numbers from the hexagram-line substructure, the left or right direction set by the Tone, and the sourced Color and direction labels. This is the advanced Rave Variables and Primary Health System layer beneath Type, Strategy, Authority, and Profile. Color, Tone, and Base shift with tiny differences in birth time, so each arrow carries a confidence flag that turns false near a Color or Tone boundary, and a precise birth time is essential. Built for Human Design apps offering PHS, diet, environment, and Rave Psychology readings.
+    /// Calculate the four Human Design Variable arrows for a birth moment: Determination and Environment on the design side, Perspective and Motivation on the personality side. Each arrow returns its Color, Tone, and Base numbers from the hexagram-line substructure, the left or right direction set by the Tone, and the sourced Color and direction labels. This is the advanced Rave Variables and Primary Health System layer beneath Type, Strategy, Authority, and Profile. Color, Tone, and Base shift with tiny differences in birth time, so each arrow carries a confidence flag that turns false near a Color or Tone boundary, and a precise birth time is essential. Leads with an interpretation that reads the four arrows as one person, in second person. Built for Human Design apps offering Primary Health System, environment, and Rave Psychology readings.
     ///
     /// `POST /human-design/variables`
     pub async fn calculate_variables(
@@ -2520,7 +2550,7 @@ impl HumanDesign<'_> {
     }
     /// Generate Human Design transit overlay - Current planetary activations on a natal bodygraph
     ///
-    /// Overlay the current or any given planetary positions on a natal Human Design bodygraph to see which channels the transit temporarily completes. Returns the 13 transiting body activations with gate and line, the channels the transit completes beyond the natal definition split into personal channels where the transit supplies the partner gate of a natal gate and educational channels where the transit supplies both gates, the natally open centers those channels temporarily define, and a short factual summary. A transit is a single moment, so there is no Design side. When date and time are omitted the overlay is computed for now in UTC. Built for daily Human Design apps, transit widgets, and notification tools.
+    /// Overlay the current or any given planetary positions on a natal Human Design bodygraph to see which channels the transit temporarily completes. Returns the 13 transiting body activations with gate and line, the channels the transit completes beyond the natal definition split into personal channels where the transit supplies the partner gate of a natal gate and educational channels where the transit supplies both gates, the natally open centers those channels temporarily define, a short factual summary, and a second-person reading of the transit for this chart. A transit is a single moment, so there is no Design side. When date and time are omitted the overlay is computed for now in UTC. Built for daily Human Design apps, transit widgets, and notification tools.
     ///
     /// `POST /human-design/transit`
     pub async fn generate_transit(
@@ -2777,7 +2807,7 @@ impl ChineseAstrology<'_> {
     }
     /// Daily Chinese zodiac reading - Day pillar forecast by animal sign
     ///
-    /// Get the daily reading for one Chinese zodiac animal, built from the sexagenary day pillar rather than from a rotation of stock text. The day carries its own Earthly Branch, that branch stands in exactly one of six classical relations to the requested sign, and the reading is that relation applied to the sign temperament. Returns the day pillar, the relation, an energy rating, overview, love and career guidance, advice, and the sexagenary year in force with its Ben Ming Nian flag. Content is fixed for a given date and rolls over at midnight, by default UTC.
+    /// Get the daily reading for one Chinese zodiac animal, built from the sexagenary day pillar rather than from a rotation of stock text. The day carries its own Earthly Branch, that branch stands in exactly one of six classical relations to the requested sign, and the reading is written for that relation, the day phase against the sign phase, and the sign temperament. Returns the day pillar, the relation, an energy rating, overview, love and career guidance, advice, and the sexagenary year in force with its Ben Ming Nian flag. Content is fixed for a given date and rolls over at midnight, by default UTC.
     ///
     /// `GET /chinese-astrology/zodiac/{id}/daily`
     pub async fn get_daily_zodiac_reading(
@@ -4254,7 +4284,7 @@ impl Numerology<'_> {
     }
     /// Calculate Personal Year - Personal Year number forecast API
     ///
-    /// Calculate the Personal Year number from a birth month and day with Pythagorean numerology, the 1 to 9 cycle that sets the theme of a calendar year. The year is the one sent, or the current UTC year when omitted, and it turns over on 1 January; the birth year is not needed. The response returns the place in the nine-year cycle, the theme, a forecast, opportunities, challenges and advice in the language set by lang. Built for yearly planning features, New Year content, coaching tools and AI agents.
+    /// Calculate the Personal Year number from a birth month and day with Pythagorean numerology, the 1 to 9 cycle that sets the theme of a calendar year. The year is the one sent, or the current UTC year when omitted, and it turns over on 1 January; the birth year is not needed. The response returns the place in the nine-year cycle, the theme, a forecast and advice read against the Birth Day, and the opportunities and challenges of the year, in the language set by lang. Built for yearly planning features, New Year content, coaching tools and AI agents.
     ///
     /// `POST /numerology/personal-year`
     pub async fn calculate_personal_year(
@@ -4338,7 +4368,7 @@ impl Numerology<'_> {
     }
     /// Generate numerology chart - Complete numerology reading API
     ///
-    /// Generate a complete numerology chart from a full birth name and birth date in one call. It returns the six core numbers (Life Path, Expression, Soul Urge, Personality, Birth Day and Maturity) with their calculations and full interpretations, the four Pinnacles and four Challenges with their ages, Karmic Lessons, karmic debt in all five positions, Hidden Passion, Subconscious Self, Cornerstone, Capstone and First Vowel, the Birth Day profile for the exact day, lucky associations, the Maturity activation status, the Personal Year with the current Personal Month, and a written summary, in the language set by lang. The age behind the Maturity status, the Personal Month and the Personal Year are read on targetDate, the current UTC date when omitted, and currentYear overrides the Personal Year alone. Built for full numerology readings, PDF reports, onboarding profiles and AI agents.
+    /// Generate a complete numerology chart from a full birth name and birth date in one call. It returns the six core numbers (Life Path, Expression, Soul Urge, Personality, Birth Day and Maturity) with their calculations and full interpretations, the four Pinnacles and four Challenges with their ages, Karmic Lessons, karmic debt in all five positions, Hidden Passion, Subconscious Self, Cornerstone, Capstone and First Vowel, the Birth Day profile for the exact day, lucky associations, the Maturity activation status, the Personal Year with the current Personal Month, a written summary, and a full written reading that reads the numbers together, in the language set by lang. The age behind the Maturity status, the Personal Month and the Personal Year are read on targetDate, the current UTC date when omitted, and currentYear overrides the Personal Year alone. Built for full numerology readings, PDF reports, onboarding profiles and AI agents.
     ///
     /// `POST /numerology/chart`
     pub async fn generate_numerology_chart(
@@ -5811,8 +5841,10 @@ impl Dreams<'_> {
     /// `POST /dreams/daily`
     pub async fn get_daily_dream_symbol(
         &self,
+        params: &types::GetDailyDreamSymbolParams,
         body: &types::GetDailyDreamSymbolRequest,
     ) -> Result<types::GetDailyDreamSymbolResponse, crate::Error> {
+        let _ = params;
         let request = self.0.request(reqwest::Method::POST, &["dreams", "daily"])?;
         let request = request.json(body);
         self.0.send(request).await
@@ -5858,7 +5890,9 @@ impl Dreams<'_> {
     /// `GET /dreams/symbols/letters`
     pub async fn get_symbol_letter_counts(
         &self,
+        params: &types::GetSymbolLetterCountsParams,
     ) -> Result<types::GetSymbolLetterCountsResponse, crate::Error> {
+        let _ = params;
         let request = self
             .0
             .request(reqwest::Method::GET, &["dreams", "symbols", "letters"])?;
@@ -6106,7 +6140,9 @@ impl Usage<'_> {
     /// `GET /usage`
     pub async fn get_usage_stats(
         &self,
+        params: &types::GetUsageStatsParams,
     ) -> Result<types::GetUsageStatsResponse, crate::Error> {
+        let _ = params;
         let request = self.0.request(reqwest::Method::GET, &["usage"])?;
         self.0.send(request).await
     }
@@ -6335,7 +6371,9 @@ impl Languages<'_> {
     /// `GET /languages`
     pub async fn list_languages(
         &self,
+        params: &types::ListLanguagesParams,
     ) -> Result<types::ListLanguagesResponse, crate::Error> {
+        let _ = params;
         let request = self.0.request(reqwest::Method::GET, &["languages"])?;
         self.0.send(request).await
     }

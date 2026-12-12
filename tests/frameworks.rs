@@ -9,12 +9,20 @@ use tokio::net::TcpListener;
 use common::{LANGUAGES, Reply, Server};
 
 async fn axum_languages(State(client): State<Roxy>) -> Json<Value> {
-    let result = client.languages().list_languages().await.unwrap();
+    let result = client
+        .languages()
+        .list_languages(&Default::default())
+        .await
+        .unwrap();
     Json(serde_json::to_value(result).unwrap())
 }
 
 async fn actix_languages(client: web::Data<Roxy>) -> HttpResponse {
-    let result = client.languages().list_languages().await.unwrap();
+    let result = client
+        .languages()
+        .list_languages(&Default::default())
+        .await
+        .unwrap();
     HttpResponse::Ok().json(result)
 }
 

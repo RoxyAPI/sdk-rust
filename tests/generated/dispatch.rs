@@ -384,12 +384,18 @@ fn calculate_arudha_padas(
 }
 fn calculate_ashtakavarga(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::CalculateAshtakavargaParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::AshtakavargaRequest = serde_json::from_value(body)?;
-        let result = client.vedic_astrology().calculate_ashtakavarga(&body).await?;
+        let result = client
+            .vedic_astrology()
+            .calculate_ashtakavarga(&params, &body)
+            .await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -692,14 +698,17 @@ fn calculate_day_master_strength(
 }
 fn calculate_drishti(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::CalculateDrishtiParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::CalculateDrishtiRequest = serde_json::from_value(
             body,
         )?;
-        let result = client.vedic_astrology().calculate_drishti(&body).await?;
+        let result = client.vedic_astrology().calculate_drishti(&params, &body).await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -969,14 +978,17 @@ fn calculate_papasamyam(
 }
 fn calculate_parallels(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::CalculateParallelsParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::CalculateParallelsRequest = serde_json::from_value(
             body,
         )?;
-        let result = client.vedic_astrology().calculate_parallels(&body).await?;
+        let result = client.vedic_astrology().calculate_parallels(&params, &body).await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -1173,14 +1185,17 @@ fn calculate_tonalpohualli(
 }
 fn calculate_transit(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::CalculateTransitParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::CalculateTransitRequest = serde_json::from_value(
             body,
         )?;
-        let result = client.vedic_astrology().calculate_transit(&body).await?;
+        let result = client.vedic_astrology().calculate_transit(&params, &body).await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -2357,12 +2372,15 @@ fn get_center(
 }
 fn get_choghadiya(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::GetChoghadiyaParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::GetChoghadiyaRequest = serde_json::from_value(body)?;
-        let result = client.vedic_astrology().get_choghadiya(&body).await?;
+        let result = client.vedic_astrology().get_choghadiya(&params, &body).await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -2588,14 +2606,17 @@ fn get_daily_crystal(
 }
 fn get_daily_dream_symbol(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::GetDailyDreamSymbolParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::GetDailyDreamSymbolRequest = serde_json::from_value(
             body,
         )?;
-        let result = client.dreams().get_daily_dream_symbol(&body).await?;
+        let result = client.dreams().get_daily_dream_symbol(&params, &body).await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -2848,12 +2869,18 @@ fn get_hebrew_letter(
 }
 fn get_heliacal_visibility(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::GetHeliacalVisibilityParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::HeliacalRequest = serde_json::from_value(body)?;
-        let result = client.vedic_astrology().get_heliacal_visibility(&body).await?;
+        let result = client
+            .vedic_astrology()
+            .get_heliacal_visibility(&params, &body)
+            .await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -2870,12 +2897,13 @@ fn get_hexagram(
 }
 fn get_hora(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::GetHoraParams = serde_json::from_value(params)?;
         let body: roxyapi::types::GetHoraRequest = serde_json::from_value(body)?;
-        let result = client.vedic_astrology().get_hora(&body).await?;
+        let result = client.vedic_astrology().get_hora(&params, &body).await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -2906,47 +2934,63 @@ fn get_kp_cusps(
 }
 fn get_kp_daily_finance(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::GetKpDailyFinanceParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::KPDailyFinanceRequest = serde_json::from_value(body)?;
-        let result = client.vedic_astrology().get_kp_daily_finance(&body).await?;
+        let result = client
+            .vedic_astrology()
+            .get_kp_daily_finance(&params, &body)
+            .await?;
         Ok(serde_json::to_value(result)?)
     })
 }
 fn get_kp_planets(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::GetKpPlanetsParams = serde_json::from_value(params)?;
         let body: roxyapi::types::KPPlanetsRequest = serde_json::from_value(body)?;
-        let result = client.vedic_astrology().get_kp_planets(&body).await?;
+        let result = client.vedic_astrology().get_kp_planets(&params, &body).await?;
         Ok(serde_json::to_value(result)?)
     })
 }
 fn get_kp_planets_interval(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::GetKpPlanetsIntervalParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::KPPlanetsIntervalRequest = serde_json::from_value(
             body,
         )?;
-        let result = client.vedic_astrology().get_kp_planets_interval(&body).await?;
+        let result = client
+            .vedic_astrology()
+            .get_kp_planets_interval(&params, &body)
+            .await?;
         Ok(serde_json::to_value(result)?)
     })
 }
 fn get_kp_rasi_changes(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::GetKpRasiChangesParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::KPRasiChangesRequest = serde_json::from_value(body)?;
-        let result = client.vedic_astrology().get_kp_rasi_changes(&body).await?;
+        let result = client.vedic_astrology().get_kp_rasi_changes(&params, &body).await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -2990,14 +3034,20 @@ fn get_kp_ruling_planets(
 }
 fn get_kp_sublord_changes(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::GetKpSublordChangesParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::KPSublordChangesRequest = serde_json::from_value(
             body,
         )?;
-        let result = client.vedic_astrology().get_kp_sublord_changes(&body).await?;
+        let result = client
+            .vedic_astrology()
+            .get_kp_sublord_changes(&params, &body)
+            .await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -3536,11 +3586,14 @@ fn get_sub_dashas(
 }
 fn get_symbol_letter_counts(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     _body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
-        let result = client.dreams().get_symbol_letter_counts().await?;
+        let params: roxyapi::types::GetSymbolLetterCountsParams = serde_json::from_value(
+            params,
+        )?;
+        let result = client.dreams().get_symbol_letter_counts(&params).await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -3581,12 +3634,18 @@ fn get_trigram(
 }
 fn get_upagraha_positions(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
+        let params: roxyapi::types::GetUpagrahaPositionsParams = serde_json::from_value(
+            params,
+        )?;
         let body: roxyapi::types::UpagrahaRequest = serde_json::from_value(body)?;
-        let result = client.vedic_astrology().get_upagraha_positions(&body).await?;
+        let result = client
+            .vedic_astrology()
+            .get_upagraha_positions(&params, &body)
+            .await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -3605,11 +3664,14 @@ fn get_upcoming_moon_phases(
 }
 fn get_usage_stats(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     _body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
-        let result = client.usage().get_usage_stats().await?;
+        let params: roxyapi::types::GetUsageStatsParams = serde_json::from_value(
+            params,
+        )?;
+        let result = client.usage().get_usage_stats(&params).await?;
         Ok(serde_json::to_value(result)?)
     })
 }
@@ -3961,11 +4023,14 @@ fn list_hexagrams(
 }
 fn list_languages(
     client: &roxyapi::Roxy,
-    _params: serde_json::Value,
+    params: serde_json::Value,
     _body: serde_json::Value,
 ) -> Call<'_> {
     Box::pin(async move {
-        let result = client.languages().list_languages().await?;
+        let params: roxyapi::types::ListLanguagesParams = serde_json::from_value(
+            params,
+        )?;
+        let result = client.languages().list_languages(&params).await?;
         Ok(serde_json::to_value(result)?)
     })
 }
