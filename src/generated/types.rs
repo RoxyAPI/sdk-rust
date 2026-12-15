@@ -8389,14 +8389,14 @@ pub struct KPDailyFinanceRequest {
     /// Civil date to read, YYYY-MM-DD in the request timezone. Defaults to today (UTC). The Moon windows cover this date from midnight to midnight.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
-    /// Houses whose significators count as gain, 1 to 12. Defaults to the convention, 2 and 11. Override it to run your own school: the two lists may not share a house.
+    /// Houses whose significators count as gain, 1 to 12. Defaults to the convention, 2 and 11. Pass gainHouses \[2,6,11\] and lossHouses \[5,8,12\] to read the money groups of K.S. Krishnamurti, KP Reader VI (Horary Astrology), the loss group being the gain group counted from the 7th. Override it to run your own school: the two lists may not share a house.
     #[serde(rename = "gainHouses", skip_serializing_if = "Option::is_none")]
     pub gain_houses: Option<Vec<i64>>,
     /// Birth latitude in decimal degrees. Sets the Placidus cusps; also the place the ruling planets and the Moon windows are read at. The latitude must lie below 66.56 degrees north or south, inside the polar circles: KP cusps are Placidus, which has no solution beyond them, so a polar latitude returns 400.
     pub latitude: f64,
     /// Birth longitude in decimal degrees, east positive.
     pub longitude: f64,
-    /// Houses whose significators count as loss, 1 to 12. Defaults to the convention, 6 and 8 and 12. Override it to run your own school: the two lists may not share a house.
+    /// Houses whose significators count as loss, 1 to 12. Defaults to the convention, 6, 8, and 12. Pass gainHouses \[2,6,11\] and lossHouses \[5,8,12\] to read the money groups of K.S. Krishnamurti, KP Reader VI (Horary Astrology), the loss group being the gain group counted from the 7th. Override it to run your own school: the two lists may not share a house.
     #[serde(rename = "lossHouses", skip_serializing_if = "Option::is_none")]
     pub loss_houses: Option<Vec<i64>>,
     /// Lunar node convention. "mean" is the smoothed average node, which always moves retrograde; "true" is the osculating node, which tracks the real perturbed node, oscillates up to about 1.5 degrees either side of the mean on a 173-day cycle, and can briefly turn direct. Neither is more correct and they almost always fall in the same sign. Applies to the Rahu and Ketu positions. Mean is the traditional Vedic default and what printed panchangs use; the choice can move a KP sub-lord in narrow boundary cases, where a span can be as small as 0.5 degrees. Defaults to "mean".
@@ -28859,10 +28859,10 @@ pub struct GenerateBaziChartResponseInteractionsItem {
     pub positions: Vec<String>,
     /// Whether the interaction binds or breaks. harmonious for combinations and trines, challenging for clashes, harms and punishments. Always English, whatever the lang parameter says.
     pub quality: String,
-    /// Element the formation resolves to. Present on stem combinations and on complete trines, absent on everything else. Branch six combinations deliberately carry none: the classical sources assign transformed elements to the stem pairs and not to these, and one of the six is contested between schools.
+    /// Element the formation resolves to. Present on stem combinations, complete trines and half combinations (the element of their trine), absent on everything else. Branch six combinations deliberately carry none: the classical sources assign transformed elements to the stem pairs and not to these, and one of the six is contested between schools.
     #[serde(rename = "transformsTo", skip_serializing_if = "Option::is_none")]
     pub transforms_to: Option<String>,
-    /// Kind of interaction. stem-combination and six-combination bind two positions, trine binds three, and clash, harm, punishment and stem-clash break them. Always English, whatever the lang parameter says.
+    /// Kind of interaction. stem-combination and six-combination bind two positions, half-combination binds two branches of one trine (one of them zi, wu, mao or you, or, inside one chart, a stem of the trine element standing in for it), trine binds all three, and clash, harm, punishment and stem-clash break them. Always English, whatever the lang parameter says.
     pub r#type: String,
     /// Class of a punishment, present on punishments only. ungrateful is the tiger, snake and monkey group, bullying the ox, dog and goat group, discourteous the rat and rabbit pair, and self a branch doubled against itself.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -33243,7 +33243,7 @@ string_enum! {
 pub struct CalculateSynastryResponse {
     /// The weighted relationship balance and further strengths and challenges that complement the interpretation.
     pub analysis: CalculateSynastryResponseAnalysis,
-    /// Overall compatibility score (0-100). Calculated from the balance of harmonious vs challenging inter-chart aspects weighted by planet importance.
+    /// Overall compatibility score (0-100, integer): the mean of the romantic, emotional, intellectual, physical and spiritual life-area scores. The same value as overallScore on compatibility-score for the same pair.
     #[serde(rename = "compatibilityScore")]
     pub compatibility_score: f64,
     /// All inter-chart (synastry) aspects between person 1 and person 2 planets. Each aspect reveals a specific dynamic in the relationship.
@@ -35101,7 +35101,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateNameCompatibilityResponse {
-    /// Which band the composite falls in: high, moderate or low. Derived from the score, always English.
+    /// Which band the composite falls in: high (60 and up), moderate (50 and up) or low (below 50, reached only when the two sephirot face each other across the side pillars with no path between them). Derived from the score, always English.
     pub band: String,
     /// Every component of the composite with its own maximum, so a caller who disagrees with the weighting can recompute rather than argue.
     pub components: Vec<CalculateNameCompatibilityResponseComponentsItem>,
@@ -35111,7 +35111,7 @@ pub struct CalculateNameCompatibilityResponse {
     pub first: CalculateNameCompatibilityResponseFirst,
     /// The composed reading, in the requested language. It states that the score is ours.
     pub reading: String,
-    /// The composite, 0 to 100. A RoxyAPI composite, not a classical measure: no source scores two names against each other, so the components below are published and the number is derivable from them.
+    /// The composite, 0 to 100. A RoxyAPI composite, not a classical measure: no source scores two names against each other, so the components below are published and the number is 50 plus their points. Two names with nothing in common read 50, the ordinary case.
     pub score: f64,
     /// The `second` field.
     pub second: CalculateNameCompatibilityResponseSecond,
@@ -35189,13 +35189,13 @@ pub struct CalculateNameCompatibilityResponseConventions {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateNameCompatibilityResponseComponentsItem {
-    /// Machine identifier of the component.
+    /// Machine identifier of the component: equalStandardValue, sameSephirah, pillarRelation or sharedLetters.
     pub id: String,
-    /// Whether the component found anything at all.
+    /// Whether the component found a tie. False for a pillarRelation contrast, whose points are below zero.
     pub matched: bool,
-    /// The most it can contribute. The four maxima sum to 100, so the weighting is visible rather than implied.
+    /// The most it can contribute. The base of 50 plus the four maxima is 100, so the weighting is visible rather than implied.
     pub maximum: f64,
-    /// What this component contributed.
+    /// What this component contributed. Below zero only for pillarRelation, when the two sephirot sit on the facing side pillars, Mercy and Severity, with no path between them.
     pub points: f64,
 }
 /// The two names to compare. Each side takes the Latin field or the Hebrew one, never both: which one you send decides whether a transliteration step runs for that side.
@@ -35262,9 +35262,9 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateMayanCompatibilityResponse {
-    /// The five structural ties, in a fixed order, each either holding or not. Every one of them is a property of the count itself or of the measured daykeeper cross convention; what is ours is only the decision to weigh them together.
+    /// The five structural ties and the one contrast, in a fixed order, each either holding or not. Every one of them is a property of the count itself, of the four world quarters or of the measured daykeeper cross convention; what is ours is only the decision to weigh them together.
     pub components: Vec<CalculateMayanCompatibilityResponseComponentsItem>,
-    /// The conventions this comparison was computed under. The direction scheme is echoed because one of the five ties is read off the world directions, which the two schemes assign differently.
+    /// The conventions this comparison was computed under. The direction scheme is echoed because two components are read off the world directions, which the two schemes assign differently.
     pub conventions: CalculateMayanCompatibilityResponseConventions,
     /// How far apart the two days sit in the 260 day round, taken the short way round, so the value never exceeds 130. Two people on the same nawal are 0 apart.
     #[serde(rename = "daysApart")]
@@ -35277,11 +35277,11 @@ pub struct CalculateMayanCompatibilityResponse {
     /// The Tzolkin day the second person was born on.
     #[serde(rename = "personB")]
     pub person_b: CalculateMayanCompatibilityResponsePersonB,
-    /// A RoxyAPI COMPOSITE, not a traditional rating. No classical source rates a pair of Tzolkin days, so this number is a floor of 45 plus the weight of every tie that holds, capped at 100. The components above are what is sourced; this is what we built out of them, and it is labelled so that nobody cites it as tradition.
+    /// A RoxyAPI COMPOSITE, not a traditional rating. No classical source rates a pair of Tzolkin days, so this number is a neutral 50 plus the weight of every component that holds, capped at 100: a pair with no tie reads 50, and only facing quarters take it below. The components above are what is sourced; this is what we built out of them, and it is labelled so that nobody cites it as tradition.
     pub score: f64,
     /// One composed sentence naming both nawals and the distance between them, for a headline above the component list. When no tie holds at all it says so, because that is the common case and a blank component list is not self explanatory.
     pub summary: String,
-    /// Coarse band the composite score falls in: excellent, strong, workable or reserved. Built for badges and filters that should not hard code a threshold against a number whose weighting may be tuned.
+    /// Coarse band the composite score falls in: excellent (80 and up, the structure of a shared nawal), strong (60 and up, at least one tie net of any contrast), workable (50 and up, the neutral pair) or reserved (below 50, facing quarters with no tie). Built for badges and filters that should not hard code a threshold against a number whose weighting may be tuned.
     pub verdict: String,
 }
 /// The Tzolkin day the second person was born on.
@@ -35371,7 +35371,7 @@ pub struct CalculateMayanCompatibilityResponseInterpretation {
     /// The pair in a few sentences: both birth days by name, what each nawal brings to a close bond, and one line on the structural ties between the days, or on their absence.
     pub summary: String,
 }
-/// The conventions this comparison was computed under. The direction scheme is echoed because one of the five ties is read off the world directions, which the two schemes assign differently.
+/// The conventions this comparison was computed under. The direction scheme is echoed because two components are read off the world directions, which the two schemes assign differently.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateMayanCompatibilityResponseConventions {
@@ -35385,14 +35385,14 @@ pub struct CalculateMayanCompatibilityResponseConventions {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateMayanCompatibilityResponseComponentsItem {
-    /// Whether this tie holds for the pair. Every component is returned whether it holds or not, so a caller can render the misses as well as the hits.
+    /// Whether this component holds for the pair. Every component is returned whether it holds or not, so a caller can render the misses as well as the hits.
     pub holds: bool,
-    /// Which tie this row reports: same-sign, same-trecena, same-number, cross-partner or shared-direction. Always English so it stays safe to switch on.
+    /// Which component this row reports: the ties same-sign, same-trecena, same-number, cross-partner and shared-direction, or the contrast facing-direction (the two signs in opposite world quarters). Always English so it stays safe to switch on.
     pub id: String,
-    /// One line on what this tie means. Present ONLY when the tie holds, so a caller can render the hits without filtering and a miss carries no sentence to explain away.
+    /// One line on what this component means. Present ONLY when it holds, so a caller can render the hits without filtering and a miss carries no sentence to explain away.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reading: Option<String>,
-    /// Points this tie contributes to the score when it holds, and nothing when it does not. The weights are published rather than hidden precisely because the weighting is ours rather than traditional.
+    /// Points this component adds to the score when it holds, and nothing when it does not; negative for the facing-direction contrast. The weights are published rather than hidden precisely because the weighting is ours rather than traditional.
     pub weight: f64,
 }
 /// Request body of `calculateMayanCompatibility`.
@@ -37676,7 +37676,7 @@ pub struct CalculateCompatibilityResponse {
     /// Synastry aspect breakdown showing the balance of harmonious, challenging, and neutral inter-chart aspects.
     #[serde(rename = "aspectBreakdown")]
     pub aspect_breakdown: CalculateCompatibilityResponseAspectBreakdown,
-    /// Compatibility breakdown by life area. Each category evaluates specific planetary pair interactions that govern that domain.
+    /// Compatibility breakdown by life area. Each category weighs the major inter-aspects between the planets that govern it, tighter contacts counting more; a category with no such contact reads the overall balance of the two charts.
     pub categories: CalculateCompatibilityResponseCategories,
     /// Relationship challenges from the leading hard major contacts, prioritizing those not covered in the synastry interpretation, with ways to meet the tension. Matches analysis.challenges on synastry for the same ordered pair.
     pub challenges: Vec<String>,
@@ -37688,7 +37688,7 @@ pub struct CalculateCompatibilityResponse {
     /// The most significant inter-chart aspects involving personal planets (Sun through Saturn), sorted by strength. Each includes a relationship-specific interpretation.
     #[serde(rename = "keyAspects")]
     pub key_aspects: Vec<CalculateCompatibilityResponseKeyAspectsItem>,
-    /// Overall compatibility score (0-100). Weighted average across romantic, emotional, intellectual, physical, and spiritual categories.
+    /// Overall compatibility score (0-100, integer): the mean of the romantic, emotional, intellectual, physical and spiritual category scores. The same value as compatibilityScore on synastry for the same pair.
     #[serde(rename = "overallScore")]
     pub overall_score: f64,
     /// Summary of key planetary positions for both people. Includes the four planets most relevant to relationship compatibility.
@@ -37904,41 +37904,41 @@ string_enum! {
 pub struct CalculateCompatibilityResponseElementBalance {
     /// How the elemental balance between charts shapes the relationship dynamic.
     pub description: String,
-    /// Element distribution across person 1 natal planets.
+    /// Element distribution of person 1, the same counts as elementDistribution on natal-chart.
     pub person1: CalculateCompatibilityResponseElementBalancePerson1,
-    /// Element distribution across person 2 natal planets.
+    /// Element distribution of person 2, the same counts as elementDistribution on natal-chart.
     pub person2: CalculateCompatibilityResponseElementBalancePerson2,
     /// Dominant element shared by both charts, or null if dominant elements differ.
     #[serde(rename = "sharedElement")]
     pub shared_element: Option<String>,
 }
-/// Element distribution across person 2 natal planets.
+/// Element distribution of person 2, the same counts as elementDistribution on natal-chart.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateCompatibilityResponseElementBalancePerson2 {
-    /// Count of planets in air signs (Gemini, Libra, Aquarius).
+    /// Count of the ten planets, Sun through Pluto, in air signs (Gemini, Libra, Aquarius).
     pub air: f64,
-    /// Count of planets in earth signs (Taurus, Virgo, Capricorn).
+    /// Count of the ten planets, Sun through Pluto, in earth signs (Taurus, Virgo, Capricorn).
     pub earth: f64,
-    /// Count of planets in fire signs (Aries, Leo, Sagittarius).
+    /// Count of the ten planets, Sun through Pluto, in fire signs (Aries, Leo, Sagittarius).
     pub fire: f64,
-    /// Count of planets in water signs (Cancer, Scorpio, Pisces).
+    /// Count of the ten planets, Sun through Pluto, in water signs (Cancer, Scorpio, Pisces).
     pub water: f64,
 }
-/// Element distribution across person 1 natal planets.
+/// Element distribution of person 1, the same counts as elementDistribution on natal-chart.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateCompatibilityResponseElementBalancePerson1 {
-    /// Count of planets in air signs (Gemini, Libra, Aquarius).
+    /// Count of the ten planets, Sun through Pluto, in air signs (Gemini, Libra, Aquarius).
     pub air: f64,
-    /// Count of planets in earth signs (Taurus, Virgo, Capricorn).
+    /// Count of the ten planets, Sun through Pluto, in earth signs (Taurus, Virgo, Capricorn).
     pub earth: f64,
-    /// Count of planets in fire signs (Aries, Leo, Sagittarius).
+    /// Count of the ten planets, Sun through Pluto, in fire signs (Aries, Leo, Sagittarius).
     pub fire: f64,
-    /// Count of planets in water signs (Cancer, Scorpio, Pisces).
+    /// Count of the ten planets, Sun through Pluto, in water signs (Cancer, Scorpio, Pisces).
     pub water: f64,
 }
-/// Compatibility breakdown by life area. Each category evaluates specific planetary pair interactions that govern that domain.
+/// Compatibility breakdown by life area. Each category weighs the major inter-aspects between the planets that govern it, tighter contacts counting more; a category with no such contact reads the overall balance of the two charts.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateCompatibilityResponseCategories {
@@ -39040,7 +39040,7 @@ pub struct CalculateBaziCompatibilityResponse {
     /// How many of the interactions bind the two charts together.
     #[serde(rename = "harmoniousCount")]
     pub harmonious_count: f64,
-    /// Every combination, clash, harm and punishment that crosses between the two charts, with each position prefixed by its subject. Only cross-chart pairs are searched: a three-branch formation assembled from two different people is not a formation either chart holds, so trines are not reported here.
+    /// Every combination, clash, harm and punishment that crosses between the two charts, with each position prefixed by its subject. Only cross-chart pairs are searched: a three-branch formation assembled from two different people is not a formation either chart holds, so trines are not reported here. A half combination, two branches of one trine, is a pair and is reported.
     pub interactions: Vec<CalculateBaziCompatibilityResponseInteractionsItem>,
     /// Resolved chart of the first person.
     #[serde(rename = "personA")]
@@ -39048,7 +39048,7 @@ pub struct CalculateBaziCompatibilityResponse {
     /// Resolved chart of the second person.
     #[serde(rename = "personB")]
     pub person_b: CalculateBaziCompatibilityResponsePersonB,
-    /// Compatibility score from 0 to 100. A RoxyAPI tally over the interactions listed above rather than a figure from any classical text: it starts at a neutral 50, adds for each binding interaction and subtracts for each breaking one. Recompute it yourself from the interactions array if you want a different weighting.
+    /// Compatibility score from 0 to 100, integer, a RoxyAPI tally over the interactions listed above. It starts at a neutral 50 and each interaction adds (harmonious) or subtracts (challenging) 2 points, times 2 for a stem combination, six combination or clash and 1 for a half combination, stem clash, harm or punishment, times 3 when it joins the two day pillars (the Day Masters and the spouse palaces), 2 when it touches one day pillar and 1 otherwise. Recompute it from the interactions array for a different weighting.
     pub score: f64,
     /// The pairing read in the second person to person A: both Day Masters, what the Day Master of person B is to that of person A, and the interactions that matter most, each named with the life areas it joins in each chart. Names never print. The same pair reads the same text on every call.
     pub summary: String,
@@ -39508,10 +39508,10 @@ pub struct CalculateBaziCompatibilityResponseInteractionsItem {
     pub positions: Vec<String>,
     /// Whether the interaction binds or breaks. harmonious for combinations and trines, challenging for clashes, harms and punishments. Always English, whatever the lang parameter says.
     pub quality: String,
-    /// Element the formation resolves to. Present on stem combinations and on complete trines, absent on everything else. Branch six combinations deliberately carry none: the classical sources assign transformed elements to the stem pairs and not to these, and one of the six is contested between schools.
+    /// Element the formation resolves to. Present on stem combinations, complete trines and half combinations (the element of their trine), absent on everything else. Branch six combinations deliberately carry none: the classical sources assign transformed elements to the stem pairs and not to these, and one of the six is contested between schools.
     #[serde(rename = "transformsTo", skip_serializing_if = "Option::is_none")]
     pub transforms_to: Option<String>,
-    /// Kind of interaction. stem-combination and six-combination bind two positions, trine binds three, and clash, harm, punishment and stem-clash break them. Always English, whatever the lang parameter says.
+    /// Kind of interaction. stem-combination and six-combination bind two positions, half-combination binds two branches of one trine (one of them zi, wu, mao or you, or, inside one chart, a stem of the trine element standing in for it), trine binds all three, and clash, harm, punishment and stem-clash break them. Always English, whatever the lang parameter says.
     pub r#type: String,
     /// Class of a punishment, present on punishments only. ungrateful is the tiger, snake and monkey group, bullying the ox, dog and goat group, discourteous the rat and rabbit pair, and self a branch doubled against itself.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -40226,7 +40226,7 @@ pub struct CalculateAnnualForecastResponse {
     pub ten_god: CalculateAnnualForecastResponseTenGod,
     /// Echo of the year requested, which the annual pillar below was resolved for.
     pub year: f64,
-    /// How the annual branch stands to the NATAL YEAR branch. same is the twelve-yearly return of the birth animal, the year commonly called ben ming nian. clash, harm and punishment are the three breaking relations, six-combination is the binding pair, and none means none of these direct relations holds, though the year branch may still join a wider pattern such as a trine. A pair that is both a punishment and a six combination reads punishment here, and the interactions list carries the bond beside it. Always English, whatever the lang parameter says.
+    /// How the annual branch stands to the NATAL YEAR branch. same is the twelve-yearly return of the birth animal, the year commonly called ben ming nian. clash, harm and punishment are the three breaking relations, six-combination is the binding pair, and none means none of these direct relations holds, though the year branch may still form a half combination with it, listed in interactions. A pair that is both a punishment and a six combination reads punishment here, and the interactions list carries the bond beside it. Always English, whatever the lang parameter says.
     #[serde(rename = "yearBranchRelation")]
     pub year_branch_relation: String,
     /// What this relation between the annual branch and the natal year branch means.
@@ -40274,10 +40274,10 @@ pub struct CalculateAnnualForecastResponseInteractionsItem {
     pub positions: Vec<String>,
     /// Whether the interaction binds or breaks. harmonious for combinations and trines, challenging for clashes, harms and punishments. Always English, whatever the lang parameter says.
     pub quality: String,
-    /// Element the formation resolves to. Present on stem combinations and on complete trines, absent on everything else. Branch six combinations deliberately carry none: the classical sources assign transformed elements to the stem pairs and not to these, and one of the six is contested between schools.
+    /// Element the formation resolves to. Present on stem combinations, complete trines and half combinations (the element of their trine), absent on everything else. Branch six combinations deliberately carry none: the classical sources assign transformed elements to the stem pairs and not to these, and one of the six is contested between schools.
     #[serde(rename = "transformsTo", skip_serializing_if = "Option::is_none")]
     pub transforms_to: Option<String>,
-    /// Kind of interaction. stem-combination and six-combination bind two positions, trine binds three, and clash, harm, punishment and stem-clash break them. Always English, whatever the lang parameter says.
+    /// Kind of interaction. stem-combination and six-combination bind two positions, half-combination binds two branches of one trine (one of them zi, wu, mao or you, or, inside one chart, a stem of the trine element standing in for it), trine binds all three, and clash, harm, punishment and stem-clash break them. Always English, whatever the lang parameter says.
     pub r#type: String,
     /// Class of a punishment, present on punishments only. ungrateful is the tiger, snake and monkey group, bullying the ox, dog and goat group, discourteous the rat and rabbit pair, and self a branch doubled against itself.
     #[serde(skip_serializing_if = "Option::is_none")]
