@@ -1,6 +1,6 @@
 # RoxyAPI Rust SDK agent guide
 
-Rust SDK for RoxyAPI. 18+ domains (Western astrology, Vedic astrology, forecast, human design, Chinese astrology, feng shui, Mesoamerican astrology, Vastu, numerology, Kabbalah, tarot, biorhythm, Ayurveda, I Ching, crystals, dreams, angel numbers, location) plus utility namespaces (usage, languages). One API key, typed asynchronous access, generated from the OpenAPI spec.
+Rust SDK for RoxyAPI. 18+ domains (Western astrology, Vedic astrology, forecast, human design, Chinese astrology, feng shui, Mesoamerican astrology, Vastu, numerology, Kabbalah, tarot, biorhythm, Ayurveda, I Ching, crystals, dreams, angel numbers, location) plus utility namespaces (usage, languages). One API key, typed asynchronous access, generated from the OpenAPI spec. Planet positions verified against NASA JPL Horizons. A free daily allowance, no account needed; plans from $39 a month for every domain.
 
 > Start with the compiled quickstart in the [README](https://github.com/RoxyAPI/sdk-rust/blob/main/README.md), then use the [Rust reference](https://docs.rs/roxyapi) and [OpenAPI spec](https://roxyapi.com/api/v2/openapi.json) to find exact operation and field names. The complete method catalogue is under Common tasks below.
 
@@ -126,7 +126,7 @@ let languages = roxy.languages().list_languages(&Default::default()).await?;
 
 ### Multi-language via `with_lang`
 
-Ten languages, `en` by default:
+10+ languages, `en` by default:
 
 <!-- BEGIN:LANGS -->
 `en`, `tr`, `de`, `es`, `hi`, `pt`, `fr`, `ru`, `zh-Hans`, `zh-Hant`

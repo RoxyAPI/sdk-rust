@@ -2,9 +2,13 @@
 
 # Astrology API SDK for Rust
 
-RoxyAPI is the data layer for insight, belief and prediction products. The `roxyapi` crate brings asynchronous Rust access to Western and Vedic astrology, tarot, numerology, Human Design, and 18+ insight domains on one key.
+Astrology API SDK for Rust: natal charts, horoscopes, Vedic kundli, tarot, numerology, human design and 18+ domains on one key. Typed async client.
 
-Build natal charts, horoscopes, compatibility readings, and cross-domain forecasts with typed requests and responses. Astronomical positions are verified against NASA JPL Horizons. RoxyAPI also provides Remote MCP, UI components, Templates, localized interpretations, and flat all-inclusive pricing. See the [methodology](https://roxyapi.com/methodology), [API reference](https://roxyapi.com/api-reference), and [pricing](https://roxyapi.com/pricing).
+[RoxyAPI](https://roxyapi.com) is the data layer for insight, belief and prediction products, built for Rust services, backends and AI agents: 261+ endpoints across 18+ domains on one key, interpretations in 10+ languages.
+
+231 of 231 planet positions verified against NASA JPL Horizons in the [open benchmark](https://roxyapi.github.io/astrology-api-benchmark/).
+
+A free daily allowance, no account needed; plans from $39 a month for every domain. [Pricing](https://roxyapi.com/pricing).
 
 ## Install
 
@@ -964,7 +968,7 @@ Never expose your API key client-side. Call Roxy from server code only.
 
 ## Multi-language responses
 
-Interpretations and editorial text are available in 10 languages:
+Interpretations and editorial text are available in 10+ languages:
 
 <!-- BEGIN:LANGS -->
 `en`, `tr`, `de`, `es`, `hi`, `pt`, `fr`, `ru`, `zh-Hans`, `zh-Hant`
