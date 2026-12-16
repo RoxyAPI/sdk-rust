@@ -1878,7 +1878,7 @@ pub struct ProfectionsResponse {
     /// Echo of the birth moment and place used to derive the natal Ascendant and the lord of the year placement.
     #[serde(rename = "birthDetails")]
     pub birth_details: ProfectionsResponseBirthDetails,
-    /// Plain language reading of the profection year, combining the profected house theme, the profected sign, and the lord of the year. Localized to the requested language.
+    /// A reading of the profection year written to you: the house the year falls on and its sign, what that house and the lord of the year bring, the natal house the lord sits in, and its dignity there or the manner of its sign. Every sign, house and planet it names is one this response returns; one birth reads one text through the whole profection year.
     pub interpretation: String,
     /// Where the lord of the year sits in the birth chart: the natal sign and house that ground the theme of the profection year.
     #[serde(rename = "lordNatalPosition")]
@@ -23957,12 +23957,14 @@ pub struct GenerateSolarReturnResponseLocation {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GenerateSolarReturnResponseInterpretation {
+    /// The full reading of the year: the rising sign and its traditional ruler with the house it sits in, the house of the Sun, the sign and house of the Moon, and the planets on the angles. Every sign, house and planet it names is one this response returns; one birth and one return year read one text on every call. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
+    pub detailed: String,
     /// Life areas this solar return emphasizes, most important first: the house of the return Sun, the house of the return Moon, then houses holding two or more bodies (at most four).
     #[serde(rename = "keyThemes")]
     pub key_themes: Vec<String>,
     /// Explanation of how to use solar return charts for annual forecasting, identifying yearly themes, and timing predictions.
     pub purpose: String,
-    /// Narrative overview of the solar return year themes and energy.
+    /// The year in two sentences: the return date, the rising sign and the house of the Sun, then what each brings to the months until the next birthday.
     pub summary: String,
 }
 /// Full natal-style chart erected for the solar return moment. Contains all 14 celestial bodies (10 classical planets, lunar nodes, Chiron, Black Moon Lilith), 12 house cusps, aspects, Ascendant, and Midheaven in the tropical zodiac.
@@ -24343,7 +24345,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GeneratePlanetaryReturnResponse {
-    /// Approximate orbital period for this planet. Mercury ~88 days, Venus ~225 days, Mars ~687 days (~1.9 years), Jupiter ~12 years, Saturn ~29 years.
+    /// Approximate time between two returns of this planet as seen from Earth: Mercury ~1 year, Venus ~1 year, Mars ~687 days (~1.9 years), Jupiter ~12 years, Saturn ~29 years. Around a retrograde the planet can cross its natal degree up to three times within weeks, and those crossings count as one return.
     #[serde(rename = "approximateCycle")]
     pub approximate_cycle: String,
     /// Original birth date used for natal planet longitude calculation.
@@ -24358,7 +24360,7 @@ pub struct GeneratePlanetaryReturnResponse {
     /// Original natal planet position that defines the return. The transiting planet conjuncts this longitude to trigger the return.
     #[serde(rename = "natalPlanetPosition")]
     pub natal_planet_position: GeneratePlanetaryReturnResponseNatalPlanetPosition,
-    /// Planet whose return was calculated. Each planet has a different orbital period and return significance.
+    /// Planet whose return was calculated. Each planet returns on its own cycle and carries its own significance.
     pub planet: String,
     /// Exact planetary return moment, when the transiting planet conjuncts its natal longitude. Adjusted to requested timezone. Marks the beginning of a new cycle for that planet in your life.
     #[serde(rename = "returnDate")]
@@ -24390,10 +24392,12 @@ pub struct GeneratePlanetaryReturnResponseLocation {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GeneratePlanetaryReturnResponseInterpretation {
+    /// The full reading of the cycle: what the planet renews and where its house in the return chart focuses it, an inward turn when it is retrograde at the return, and for Jupiter and Saturn which return this is, counted from the dates, and the life stage it opens. Every sign, house and planet it names is one this response returns; one birth and one return read one text on every call. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
+    pub detailed: String,
     /// Key life themes activated during this return cycle. Focus areas vary by planet: Jupiter brings expansion, Saturn brings structure and responsibility.
     #[serde(rename = "keyThemes")]
     pub key_themes: Vec<String>,
-    /// Narrative overview of this planetary return cycle and its significance for personal development.
+    /// The cycle in two sentences: the return date, the sign the planet comes back to and its house in the return chart, then what the new cycle renews there.
     pub summary: String,
 }
 /// Full tropical zodiac chart erected for the planetary return moment. Contains planetary positions, house cusps, aspects, Ascendant, and Midheaven.
@@ -24633,7 +24637,7 @@ pub struct GeneratePlanetaryReturnRequest {
     pub latitude: f64,
     /// Longitude of the return location in decimal degrees (-180 to 180).
     pub longitude: f64,
-    /// Planet for the return calculation. Supports Mercury (~88 days), Venus (~225 days), Mars (~687 days), Jupiter (~12 years), and Saturn (~29 years). Saturn return is a major life milestone in Western astrology.
+    /// Planet for the return calculation. Time between returns as seen from Earth: Mercury ~1 year, Venus ~1 year, Mars ~687 days (~1.9 years), Jupiter ~12 years, Saturn ~29 years. Saturn return is a major life milestone in Western astrology.
     pub planet: GeneratePlanetaryReturnRequestPlanet,
     /// Decimal hours from UTC OR IANA name (e.g. "America/New_York"). IANA resolved to the DST-correct offset for the birthDate. Output datetime is adjusted to this timezone.
     pub timezone: GeneratePlanetaryReturnRequestTimezone,
@@ -24649,7 +24653,7 @@ pub enum GeneratePlanetaryReturnRequestTimezone {
     String(String),
 }
 string_enum! {
-    /// Planet for the return calculation. Supports Mercury (~88 days), Venus (~225 days), Mars (~687 days), Jupiter (~12 years), and Saturn (~29 years). Saturn return is a major life milestone in Western astrology.
+    /// Planet for the return calculation. Time between returns as seen from Earth: Mercury ~1 year, Venus ~1 year, Mars ~687 days (~1.9 years), Jupiter ~12 years, Saturn ~29 years. Saturn return is a major life milestone in Western astrology.
     GeneratePlanetaryReturnRequestPlanet {
         Mercury = "Mercury",
         Venus = "Venus",
@@ -26402,12 +26406,14 @@ pub struct GenerateLunarReturnResponseLocation {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GenerateLunarReturnResponseInterpretation {
+    /// The full reading of the month: the house of the Moon, read first, with its weight when that house is an angle, then the rising sign as the manner you meet the weeks with. Every sign and house it names is one this response returns; one birth and one return read one text on every call. Paragraphs, where there is more than one, are separated by a blank line (\\n\\n).
+    pub detailed: String,
     /// Key emotional patterns, domestic themes, and self-care priorities for this lunar month.
     #[serde(rename = "keyThemes")]
     pub key_themes: Vec<String>,
     /// Explanation of how to use lunar return charts for monthly emotional forecasting and self-care planning.
     pub purpose: String,
-    /// Narrative overview of the monthly emotional themes and lunar cycle focus areas.
+    /// The month in two sentences: the return date, the house of the Moon and the rising sign, then what each brings to the weeks until the next lunar return.
     pub summary: String,
 }
 /// Full tropical zodiac chart erected for the lunar return moment. Contains planetary positions, house cusps, aspects, Ascendant, and Midheaven.
