@@ -3863,7 +3863,7 @@ pub struct LocalSpaceResponse {
     pub birth_details: LocalSpaceResponseBirthDetails,
     /// Every requested body with its horizon direction, altitude, compass direction, great-circle line, and interpretation.
     pub bodies: Vec<LocalSpaceResponseBodiesItem>,
-    /// One-line overview of the local space map.
+    /// Overview of the local space map: the busiest bearing with every body on it, the body nearest the horizon at birth, and one bearing to try.
     pub summary: String,
 }
 /// One entry of `bodies`.
@@ -3880,7 +3880,7 @@ pub struct LocalSpaceResponseBodiesItem {
     /// Nearest 16-point compass abbreviation for the azimuth (N, NNE, NE, ENE, E, ESE, SE, SSE, S, SSW, SW, WSW, W, WNW, NW, NNW).
     #[serde(rename = "compassDirection")]
     pub compass_direction: String,
-    /// Plain-language reading of what travelling or facing along this body line tends to emphasize. Localized when a translation exists.
+    /// Plain-language reading of this body line: what the body carries along its compass point and one thing to try that way, with its height at birth when notable. Localized when a translation exists.
     pub interpretation: String,
     /// The great-circle directional line for this body, ready to plot on a map.
     pub line: LocalSpaceResponseBodiesItemLine,
@@ -26727,7 +26727,7 @@ pub enum GenerateLocalSpaceRequestTimezone {
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
 pub struct GenerateLocalSpaceParams {
-    /// Optional comma-separated extra bodies to add beyond the 10 classical planets. Allowed values: north-node, chiron, lilith. north-node is the mean lunar node. Omit to return the 10 classical planets only.
+    /// Optional comma-separated extra bodies to add beyond the 10 planets (Sun through Pluto). Allowed values: north-node, chiron, lilith. north-node is the mean lunar node. Omit to return the 10 planets only.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub include: Option<String>,
     /// Response language (BCP 47). Supported: en, tr, de, es, hi, pt, fr, ru, zh-Hans, zh-Hant. Defaults to en. Coverage varies by domain, and a field with no translation in the requested language returns English.
@@ -29085,7 +29085,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[non_exhaustive]
 pub struct GenerateAstrocartographyParams {
-    /// Optional comma separated list of extra bodies to plot beyond the ten classical planets. Allowed values: north-node, chiron, lilith. north-node is the mean lunar node. Unknown values are ignored. Defaults to none.
+    /// Optional comma separated list of extra bodies to plot beyond the ten planets (Sun through Pluto). Allowed values: north-node, chiron, lilith. north-node is the mean lunar node. Unknown values are ignored. Defaults to none.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub include: Option<String>,
     /// Response language (BCP 47). Supported: en, tr, de, es, hi, pt, fr, ru, zh-Hans, zh-Hant. Defaults to en. Coverage varies by domain, and a field with no translation in the requested language returns English.
@@ -30743,7 +30743,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CompatibilityResponse {
-    /// Detailed breakdown of compatibility scores across all 8 Ashtakoot kootas. Each category evaluates a different aspect of marital compatibility: temperament, physical, mental, financial, and health.
+    /// Breakdown of all 8 Ashtakoot kootas in sheet order, each scored and read for the couple. Each koota weighs a different side of the match: shared purpose, mutual influence, daily rhythm, instinct, outlook, temperament, the shared home, and the nadi channel.
     pub breakdown: Vec<CompatibilityResponseBreakdownItem>,
     /// Doshas detected but cancelled by classical exception rules. Nadi Dosha cancels when partners share the same Moon sign with different nakshatras, same nakshatra with different padas, or same nakshatra spanning different signs. Bhakoot Dosha cancels when Moon sign lords are the same planet or mutual natural friends. Koota score remains 0 but the dosha is not counted against the recommendation.
     #[serde(rename = "doshaCancellations")]
@@ -30752,6 +30752,8 @@ pub struct CompatibilityResponse {
     pub doshas: Vec<String>,
     /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
     pub frame: CompatibilityResponseFrame,
+    /// Whole-match Gun Milan reading in one paragraph, addressed to the couple: the score band, the kootas at full marks and what the heaviest of them carries, each Nadi or Bhakoot dosha with the classical rule that cancels it, the koota furthest from full, and a closing note that follows the verdict. Deterministic: the same two births always read the same text.
+    pub interpretation: String,
     /// True when percentage &gt;= 50% (18/36 minimum). Based on the traditional Ashtakoot Gun Milan threshold used by Vedic astrologers for kundli matching.
     #[serde(rename = "isCompatible")]
     pub is_compatible: bool,
@@ -30760,7 +30762,7 @@ pub struct CompatibilityResponse {
     pub max_score: f64,
     /// Compatibility percentage derived from total/maxScore. Above 50% (18/36) is the traditional minimum threshold for marriage compatibility.
     pub percentage: f64,
-    /// Human-readable marriage recommendation based on overall score and dosha analysis. Indicates whether the union is recommended, and if not, specifies the reason (e.g. Nadi Dosha, Bhakoot Dosha, low overall score).
+    /// Short marriage verdict based on overall score and dosha analysis, sized for a badge. Indicates whether the union is recommended, and if not, specifies the reason (e.g. Nadi Dosha, Bhakoot Dosha, low overall score).
     pub recommendation: String,
     /// Total Ashtakoot Gun Milan score out of 36. Scores above 18 are considered compatible for marriage. Higher scores indicate stronger marital harmony.
     pub total: f64,
@@ -30790,7 +30792,7 @@ pub struct CompatibilityResponseDoshaCancellationsItem {
 pub struct CompatibilityResponseBreakdownItem {
     /// One of 8 Ashtakoot matching categories: Varna, Vashya, Tara, Yoni, Graha Maitri, Gana, Bhakoot, Nadi.
     pub category: String,
-    /// Human-readable explanation of what this koota category evaluates.
+    /// Reading of this koota for the couple: both classes (person1 and person2) named, how the tradition relates them, and what the points they earn mean in daily life. Directional kootas count from the first or second birth star.
     pub description: String,
     /// Maximum possible points for this koota category.
     #[serde(rename = "maxScore")]
@@ -37689,7 +37691,7 @@ pub struct CalculateCompatibilityResponse {
     /// Elemental balance comparison. Shows how fire, earth, air, and water energy is distributed across both charts.
     #[serde(rename = "elementBalance")]
     pub element_balance: CalculateCompatibilityResponseElementBalance,
-    /// Detailed compatibility interpretation analyzing the synastry aspect patterns between both charts.
+    /// The reading of the match: the heaviest inter-chart contact and its counterweight, the same sentences as interpretation.summary on synastry for the same ordered pair, then what the score band asks of the couple.
     pub interpretation: String,
     /// The most significant inter-chart aspects involving personal planets (Sun through Saturn), sorted by strength. Each includes a relationship-specific interpretation.
     #[serde(rename = "keyAspects")]
@@ -37704,7 +37706,7 @@ pub struct CalculateCompatibilityResponse {
     pub sign_compatibility: CalculateCompatibilityResponseSignCompatibility,
     /// Relationship strengths from the leading harmonious major contacts, prioritizing those not covered in the synastry interpretation. Matches analysis.strengths on synastry for the same ordered pair.
     pub strengths: Vec<String>,
-    /// Narrative overview of the relationship compatibility, highlighting the dominant themes.
+    /// Overview of the match: the score band in words, then the life areas scoring highest and lowest when they differ.
     pub summary: String,
 }
 /// Sign-by-sign compatibility analysis for the four key relationship planets. Each entry describes how the two signs interact through that planetary lens.
@@ -37724,7 +37726,7 @@ pub struct CalculateCompatibilityResponseSignCompatibility {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateCompatibilityResponseSignCompatibilityVenus {
-    /// Narrative analysis of how these two signs interact through this planet.
+    /// How the two signs meet through this planet, addressed to person 1 as you and person 2 as they: the temperament of each sign and the pace each sets.
     pub description: String,
     /// Person 1 sign for this planet.
     #[serde(rename = "person1Sign")]
@@ -37737,7 +37739,7 @@ pub struct CalculateCompatibilityResponseSignCompatibilityVenus {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateCompatibilityResponseSignCompatibilitySun {
-    /// Narrative analysis of how these two signs interact through this planet.
+    /// How the two signs meet through this planet, addressed to person 1 as you and person 2 as they: the temperament of each sign and the pace each sets.
     pub description: String,
     /// Person 1 sign for this planet.
     #[serde(rename = "person1Sign")]
@@ -37750,7 +37752,7 @@ pub struct CalculateCompatibilityResponseSignCompatibilitySun {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateCompatibilityResponseSignCompatibilityMoon {
-    /// Narrative analysis of how these two signs interact through this planet.
+    /// How the two signs meet through this planet, addressed to person 1 as you and person 2 as they: the temperament of each sign and the pace each sets.
     pub description: String,
     /// Person 1 sign for this planet.
     #[serde(rename = "person1Sign")]
@@ -37763,7 +37765,7 @@ pub struct CalculateCompatibilityResponseSignCompatibilityMoon {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateCompatibilityResponseSignCompatibilityMars {
-    /// Narrative analysis of how these two signs interact through this planet.
+    /// How the two signs meet through this planet, addressed to person 1 as you and person 2 as they: the temperament of each sign and the pace each sets.
     pub description: String,
     /// Person 1 sign for this planet.
     #[serde(rename = "person1Sign")]
@@ -37908,7 +37910,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateCompatibilityResponseElementBalance {
-    /// How the elemental balance between charts shapes the relationship dynamic.
+    /// How the leading element of each chart meets the other, addressed to person 1 as you and person 2 as they.
     pub description: String,
     /// Element distribution of person 1, the same counts as elementDistribution on natal-chart.
     pub person1: CalculateCompatibilityResponseElementBalancePerson1,
@@ -37976,7 +37978,7 @@ pub struct CalculateCompatibilityResponseAspectBreakdown {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateCompatibilityResponseArchetype {
-    /// Narrative description of the relationship archetype and what it means.
+    /// The archetype read for this couple: what its shape means, then the life area that comes easiest and the one that asks the most, when the scores differ.
     pub description: String,
     /// Relationship archetype label. A headline-friendly label for the dynamic.
     pub label: String,
@@ -42690,7 +42692,7 @@ pub struct AstrocartographyResponse {
     pub birth_details: AstrocartographyResponseBirthDetails,
     /// One entry per body, each carrying its Midheaven, Imum Coeli, Ascendant, and Descendant planetary lines for relocation mapping.
     pub lines: Vec<AstrocartographyResponseLinesItem>,
-    /// Short overview of the astrocartography map for previews and report intros.
+    /// Overview of the astrocartography map for previews and report intros: the Midheaven lines that run together (else the Sun and the Moon on their own meridians) with what each of those bodies brings, any extra bodies, and one line to try first.
     pub summary: String,
 }
 /// One entry of `lines`.
