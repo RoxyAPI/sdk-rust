@@ -3482,7 +3482,7 @@ pub struct ManglikResponse {
     /// Manglik dosha effects on marriage, personality, and relationships
     #[serde(skip_serializing_if = "Option::is_none")]
     pub effects: Option<ManglikResponseEffects>,
-    /// Classical mitigating factors present in the chart (Mars in own sign or exalted); severity keeps its house grade
+    /// Traditional mitigating factors present in the chart (Mars in own sign or exalted); severity keeps its house grade
     #[serde(skip_serializing_if = "Option::is_none")]
     pub exceptions: Option<Vec<String>>,
     /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
