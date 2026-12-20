@@ -1347,7 +1347,7 @@ pub struct SadhesatiResponse {
     pub effects: Option<SadhesatiResponseEffects>,
     /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
     pub frame: SadhesatiResponseFrame,
-    /// Whether Sade Sati is currently active, Saturn transiting 12th, 1st, or 2nd house from natal Moon
+    /// Whether Sade Sati is currently active, Saturn transiting the 12th, 1st, or 2nd sign from the natal Moon
     pub present: bool,
     /// Eight practices tradition names for Shani Sade Sati, one sentence each: Shani mantras and hymns, giving, service and steady routine
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1355,7 +1355,7 @@ pub struct SadhesatiResponse {
     /// Sadhesati intensity: Moderate for Rising/Setting phases, Severe for Peak phase (Saturn over natal Moon)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub severity: Option<SadhesatiResponseSeverity>,
-    /// Current Sadhesati phase: Rising (12th house), Peak (1st house), or Setting (2nd house)
+    /// Current Sadhesati phase as a localized label, also its key under effects.phases. Phases count signs from the natal Moon: Rising (12th sign), Peak (Moon sign), or Setting (2nd sign)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub r#type: Option<String>,
 }
@@ -6861,7 +6861,7 @@ pub struct KalsarpaResponse {
     pub effects: Option<KalsarpaResponseEffects>,
     /// The sidereal frame this response was computed in, so a cached or forwarded payload is self describing.
     pub frame: KalsarpaResponseFrame,
-    /// Whether Kalsarpa dosha (Kalsarpa yoga) is present, all planets hemmed between Rahu-Ketu axis
+    /// Whether Kalsarpa dosha (Kalsarpa yoga) is present: all seven planets on one side of the Rahu-Ketu axis, either arc
     pub present: bool,
     /// Eight practices tradition names for Kalsarpa dosha, one sentence each: mantras, Shiva worship, Nag Panchami, temple puja and giving
     #[serde(skip_serializing_if = "Option::is_none")]

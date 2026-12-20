@@ -1185,7 +1185,7 @@ dependencies = [
 
 [[package]]
 name = "roxyapi"
-version = "3.2.1"
+version = "3.2.2"
 dependencies = [
  "actix-web",
  "axum",
