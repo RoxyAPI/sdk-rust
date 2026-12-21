@@ -1,6 +1,6 @@
 [package]
 name = "roxyapi"
-version = "3.2.2"
+version = "3.2.3"
 edition = "2024"
 rust-version = "1.88"
 description = "Astrology API SDK for Rust: natal charts, horoscopes, Vedic kundli, tarot, numerology, human design and 18+ domains on one key. Typed async client."
