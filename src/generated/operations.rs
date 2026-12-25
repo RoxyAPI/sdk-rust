@@ -523,7 +523,7 @@ impl Astrology<'_> {
     }
     /// Daily horoscope by zodiac sign - Transit-based editorial columns
     ///
-    /// A publish-ready daily horoscope for any zodiac sign, written like a seasoned columnist from the real transits over that sign. It comes with a focus topic to route your own content on, overview, love, career, health, finance and advice, and the dated events and planet positions behind every claim, with no language model involved, so the same sign and date always returns the same checkable text. Pass date to schedule ahead and timezone to read the day on the clock of the end user, UTC by default. Composed in 8 languages (en, tr, de, es, hi, pt, fr, ru); zh-Hans and zh-Hant read English. Daily horoscope API, zodiac forecast, sun sign horoscope, astrology prediction.
+    /// A publish-ready daily horoscope for any zodiac sign, written like a seasoned columnist from the real transits over that sign. It comes with a focus topic to route your own content on, overview, love, career, health, finance and advice, and the dated events and planet positions behind every claim, with no language model involved, so the same sign and date always returns the same checkable text. Pass date to schedule ahead and timezone to read the day on the clock of the end user, UTC by default. Composed in 8 languages (en, tr, de, es, hi, pt, fr, ru). Daily horoscope API, zodiac forecast, sun sign horoscope, astrology prediction.
     ///
     /// `GET /astrology/horoscope/{sign}/daily`
     pub async fn get_daily_horoscope(
@@ -577,7 +577,7 @@ impl Astrology<'_> {
     }
     /// Monthly horoscope by zodiac sign - Editorial column with key dates
     ///
-    /// A month-long horoscope column for any zodiac sign, written like a seasoned columnist around the aspects, lunations and stations it holds. It comes with a focus topic to route on, a week-by-week breakdown, key dates for a calendar page, overview, love, career, health, finance and advice, and every event at its exact instant, checkable against NASA JPL Horizons, with no language model involved, so the same sign and month always returns the same text. Pass any date inside a month to retrieve it, or timezone to roll the month over on a local clock. Composed in 8 languages (en, tr, de, es, hi, pt, fr, ru); zh-Hans and zh-Hant read English. Monthly horoscope API, zodiac monthly forecast, astrology monthly prediction.
+    /// A month-long horoscope column for any zodiac sign, written like a seasoned columnist around the aspects, lunations and stations it holds. It comes with a focus topic to route on, a week-by-week breakdown, key dates for a calendar page, overview, love, career, health, finance and advice, and every event at its exact instant, checkable against NASA JPL Horizons, with no language model involved, so the same sign and month always returns the same text. Pass any date inside a month to retrieve it, or timezone to roll the month over on a local clock. Composed in 8 languages (en, tr, de, es, hi, pt, fr, ru). Monthly horoscope API, zodiac monthly forecast, astrology monthly prediction.
     ///
     /// `GET /astrology/horoscope/{sign}/monthly`
     pub async fn get_monthly_horoscope(
@@ -786,7 +786,7 @@ impl Astrology<'_> {
     }
     /// Weekly horoscope by zodiac sign - Seven-day editorial column
     ///
-    /// A Monday to Sunday horoscope column for any zodiac sign, written like a seasoned columnist around the transits that perfect that week. It comes with a focus topic to route on, overview, love, career, health, finance and advice, lucky days, compatible signs and every event dated beside the prose, with no language model involved, so the same sign and week always returns the same checkable text. Pass any date inside a week to retrieve it, or timezone to roll the week over on a local clock. Composed in 8 languages (en, tr, de, es, hi, pt, fr, ru); zh-Hans and zh-Hant read English. Weekly horoscope API, zodiac weekly forecast, astrology weekly prediction.
+    /// A Monday to Sunday horoscope column for any zodiac sign, written like a seasoned columnist around the transits that perfect that week. It comes with a focus topic to route on, overview, love, career, health, finance and advice, lucky days, compatible signs and every event dated beside the prose, with no language model involved, so the same sign and week always returns the same checkable text. Pass any date inside a week to retrieve it, or timezone to roll the week over on a local clock. Composed in 8 languages (en, tr, de, es, hi, pt, fr, ru). Weekly horoscope API, zodiac weekly forecast, astrology weekly prediction.
     ///
     /// `GET /astrology/horoscope/{sign}/weekly`
     pub async fn get_weekly_horoscope(
@@ -819,7 +819,7 @@ impl Astrology<'_> {
     }
     /// Yearly horoscope by zodiac sign - Year ahead forecast with themes, key periods, eclipses and retrogrades
     ///
-    /// The year ahead for any zodiac sign as a long-form columnist reading, with a focus topic to route on and every array a year-ahead page needs. It returns slow-body themes, a key period for each house, the best month for love, career, health and finance, every eclipse and station placed in its house, and the dated events and planet positions behind the copy, so the same sign and year always returns the same checkable text. Omit the year for the one in progress, or pass any year from 1900 to 2100 to build an archive or plan ahead. Composed in 8 languages (en, tr, de, es, hi, pt, fr, ru); zh-Hans and zh-Hant read English. Yearly horoscope API, year ahead astrology, annual zodiac forecast, eclipse and retrograde calendar.
+    /// The year ahead for any zodiac sign as a long-form columnist reading, with a focus topic to route on and every array a year-ahead page needs. It returns slow-body themes, a key period for each house, the best month for love, career, health and finance, every eclipse and station placed in its house, and the dated events and planet positions behind the copy, so the same sign and year always returns the same checkable text. Omit the year for the one in progress, or pass any year from 1900 to 2100 to build an archive or plan ahead. Composed in 8 languages (en, tr, de, es, hi, pt, fr, ru). Yearly horoscope API, year ahead astrology, annual zodiac forecast, eclipse and retrograde calendar.
     ///
     /// `GET /astrology/horoscope/{sign}/yearly`
     pub async fn get_yearly_horoscope(
