@@ -575,11 +575,11 @@ pub struct TransitsRequest {
     /// Transit time in HH:MM:SS format (defaults to current time)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub time: Option<String>,
-    /// Transit timezone: decimal hours from UTC OR IANA name (e.g. "America/New_York"). IANA resolved to the DST-correct offset for the transit date. When `date` or `time` is omitted, the current moment is read in this zone, so `transitDate` and `transitTime` come back as its local clock. Defaults to 0 (UTC).
+    /// Send the IANA timezone of the end user (from their device, or `cities[0].timezone` from /location/search): it decides which local date is today. Transit timezone: decimal hours from UTC OR IANA name (e.g. "America/New_York"). IANA resolved to the DST-correct offset for the transit date. When `date` or `time` is omitted, the current moment is read in this zone, so `transitDate` and `transitTime` come back as its local clock. Defaults to 0 (UTC).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<TransitsRequestTimezone>,
 }
-/// Transit timezone: decimal hours from UTC OR IANA name (e.g. "America/New_York"). IANA resolved to the DST-correct offset for the transit date. When `date` or `time` is omitted, the current moment is read in this zone, so `transitDate` and `transitTime` come back as its local clock. Defaults to 0 (UTC).
+/// Send the IANA timezone of the end user (from their device, or `cities[0].timezone` from /location/search): it decides which local date is today. Transit timezone: decimal hours from UTC OR IANA name (e.g. "America/New_York"). IANA resolved to the DST-correct offset for the transit date. When `date` or `time` is omitted, the current moment is read in this zone, so `transitDate` and `transitTime` come back as its local clock. Defaults to 0 (UTC).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(untagged)]
 #[non_exhaustive]
@@ -10398,7 +10398,7 @@ pub struct GetYearlyHoroscopeParams {
     pub lang: Option<GetYearlyHoroscopeParamsLang>,
     /// Zodiac sign, case-insensitive (e.g., aries, Aries, ARIES all work).
     pub sign: GetYearlyHoroscopeParamsSign,
-    /// Selects which year counts as current when year is omitted. Defaults to UTC, so the forecast rolls over at 00:00 UTC on January 1. Pass the timezone of the end user to roll over on their local clock instead. Ignored when year is set. Accepts an IANA name (e.g. "America/New_York"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
+    /// Send the IANA timezone of the end user (from their device, or `cities[0].timezone` from /location/search): it decides which local date is today. Selects which year counts as current when year is omitted. Defaults to UTC, so the forecast rolls over at 00:00 UTC on January 1. Ignored when year is set. Accepts an IANA name (e.g. "America/New_York"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
     /// Calendar year to forecast, 1900 to 2100. Defaults to the current year in the timezone parameter.
@@ -10612,7 +10612,7 @@ pub struct GetWeeklyHoroscopeParams {
     pub lang: Option<GetWeeklyHoroscopeParamsLang>,
     /// Zodiac sign, case-insensitive (e.g., aries, Aries, ARIES all work).
     pub sign: GetWeeklyHoroscopeParamsSign,
-    /// The clock the week is read on: it decides which events fall inside the Monday to Sunday week, the day each is dated by, and which week is current when date is omitted. Defaults to UTC. Accepts an IANA name (e.g. "America/New_York"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
+    /// Send the IANA timezone of the end user (from their device, or `cities[0].timezone` from /location/search): it decides which local date is today. The clock the week is read on: it decides which events fall inside the Monday to Sunday week, the day each is dated by, and which week is current when date is omitted. Defaults to UTC. Accepts an IANA name (e.g. "America/New_York"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
 }
@@ -16010,7 +16010,7 @@ pub struct GetMonthlyHoroscopeParams {
     pub lang: Option<GetMonthlyHoroscopeParamsLang>,
     /// Zodiac sign, case-insensitive (e.g., aries, Aries, ARIES all work).
     pub sign: GetMonthlyHoroscopeParamsSign,
-    /// The clock the month is read on: it decides which events fall inside the calendar month, the date each is dated by, and which month is current when date is omitted. Defaults to UTC. Accepts an IANA name (e.g. "America/New_York"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
+    /// Send the IANA timezone of the end user (from their device, or `cities[0].timezone` from /location/search): it decides which local date is today. The clock the month is read on: it decides which events fall inside the calendar month, the date each is dated by, and which month is current when date is omitted. Defaults to UTC. Accepts an IANA name (e.g. "America/New_York"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
 }
@@ -19378,7 +19378,7 @@ pub struct GetDailyZodiacReadingParams {
     /// Response language (BCP 47). Supported: en, tr, de, es, hi, pt, fr, ru, zh-Hans, zh-Hant. Defaults to en. Coverage varies by domain, and a field with no translation in the requested language returns English.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lang: Option<GetDailyZodiacReadingParamsLang>,
-    /// Selects which day counts as current when date is omitted. Defaults to UTC, so the reading rolls over at 00:00 UTC each day. Pass the timezone of the end user to roll over on their local clock instead. Ignored when date is set. Accepts an IANA name (e.g. "America/New_York"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
+    /// Send the IANA timezone of the end user (from their device, or `cities[0].timezone` from /location/search): it decides which local date is today. Selects which day counts as current when date is omitted. Defaults to UTC, so the reading rolls over at 00:00 UTC each day. Ignored when date is set. Accepts an IANA name (e.g. "America/New_York"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
 }
@@ -19489,7 +19489,7 @@ pub struct GetDailySephirahParams {
     /// Response language (BCP 47). Supported: en, tr, de, es, hi, pt, fr, ru, zh-Hans, zh-Hant. Defaults to en. Coverage varies by domain, and a field with no translation in the requested language returns English.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lang: Option<GetDailySephirahParamsLang>,
-    /// IANA name or decimal offset, used only to decide which calendar date it is where the caller is when date is omitted. It does not move the count, which is a calendar count rather than a clock one.
+    /// Send the IANA timezone of the end user (from their device, or `cities[0].timezone` from /location/search): it decides which local date is today. IANA name or decimal offset, used only to decide which calendar date it is where the caller is when date is omitted. It does not move the count, which is a calendar count rather than a clock one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
 }
@@ -19884,7 +19884,7 @@ pub struct GetDailyHoroscopeParams {
     pub lang: Option<GetDailyHoroscopeParamsLang>,
     /// Zodiac sign, case-insensitive (e.g., aries, Aries, ARIES all work).
     pub sign: GetDailyHoroscopeParamsSign,
-    /// The clock the day is read on: it decides which events fall on the date, so a transit the evening before in the timezone of the end user is never called today, and which date is current when date is omitted. Defaults to UTC. Accepts an IANA name (e.g. "America/New_York"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
+    /// Send the IANA timezone of the end user (from their device, or `cities[0].timezone` from /location/search): it decides which local date is today. The clock the day is read on: it decides which events fall on the date, so a transit the evening before in the timezone of the end user is never called today, and which date is current when date is omitted. Defaults to UTC. Accepts an IANA name (e.g. "America/New_York"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
 }
@@ -20412,7 +20412,7 @@ pub struct GetDailyAyurvedaReadingParams {
     pub latitude: f64,
     /// Longitude in decimal degrees. It sets the clock time of sunrise at this place.
     pub longitude: f64,
-    /// Selects which day counts as current when date is omitted, and which local day sunrise is computed for. Defaults to UTC, so the reading rolls over at 00:00 UTC. Accepts an IANA name (e.g. "Europe/London"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
+    /// Send the IANA timezone of the end user (from their device, or `cities[0].timezone` from /location/search): it decides which local date is today. Selects which day counts as current when date is omitted, and which local day sunrise is computed for. Defaults to UTC, so the reading rolls over at 00:00 UTC. Accepts an IANA name (e.g. "Europe/London"), decimal hours (e.g. 5.5 for IST), or a fixed UTC offset (e.g. "-05:00").
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
 }
@@ -20578,7 +20578,7 @@ pub struct GetCurrentMoonPhaseParams {
     /// Time in 24-hour HH:MM:SS format. Defaults to 12:00:00 (noon). Moon moves ~13 degrees per day so time affects phase precision.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub time: Option<String>,
-    /// IANA name (e.g. "America/New_York", "Europe/London"), decimal hours (e.g. -5 for EST, 1 for CET), or a fixed UTC offset (e.g. "-05:00"). IANA resolved to the DST-correct offset for the given date. With `date` omitted, today is the date in this zone. Defaults to 0 (UTC).
+    /// Send the IANA timezone of the end user (from their device, or `cities[0].timezone` from /location/search): it decides which local date is today. IANA name (e.g. "America/New_York", "Europe/London"), decimal hours (e.g. -5 for EST, 1 for CET), or a fixed UTC offset (e.g. "-05:00"). IANA resolved to the DST-correct offset for the given date. With `date` omitted, today is the date in this zone. Defaults to 0 (UTC).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timezone: Option<String>,
 }
