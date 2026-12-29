@@ -1281,7 +1281,7 @@ pub struct SearchCrystalsParams {
     /// Number of items to skip for pagination. Default 0.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offset: Option<i64>,
-    /// Search query (2-50 characters). Matches words and word beginnings in crystal names, keywords, descriptions, and meaning fields, case and accent insensitive, with typos forgiven. Name matches rank first.
+    /// Search query (2-50 characters). Matches words and word beginnings, in English or in the request `lang`, in crystal names, keywords, descriptions, and meaning fields, case and accent insensitive, with typos forgiven. Name matches rank first.
     pub q: String,
 }
 string_enum! {
@@ -2329,7 +2329,7 @@ pub struct NumerologyReportRequest {
     /// Output format: pdf (a print-ready PDF, base64 in the pdf field), html (one self-contained HTML document in the html field) or markdown (CommonMark in the markdown field).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub format: Option<NumerologyReportRequestFormat>,
-    /// Full birth name as it appears on the birth certificate. Used for every letter-based number in the chart: Expression, Soul Urge, Personality, Karmic Lessons, Hidden Passion, Subconscious Self and the special letters. A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// Full birth name as it appears on the birth certificate. Used for every letter-based number in the chart: Expression, Soul Urge, Personality, Karmic Lessons, Hidden Passion, Subconscious Self and the special letters. Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     #[serde(rename = "fullName")]
     pub full_name: String,
     /// Birth month (1-12)
@@ -26291,7 +26291,7 @@ pub struct GenerateMandalaResponseBrahmasthanPolygonItem {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct GenerateMandalaRequest {
-    /// Which division of the ground to read: 81-pada is the Paramasayika of Brihat Samhita 53.42, the grid the chapter numbers and names every devata on, and 64-pada is the Manduka of 53.55, for which the chapter gives structure only and no devata names. Defaults to 81-pada.
+    /// Which division of the ground to read. 81-pada is the Paramasayika of Brihat Samhita 53.42, the grid the chapter numbers and names every devata on, and 64-pada is the Manduka of 53.55, for which the chapter gives structure only and no devata names. Defaults to 81-pada.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub grid: Option<GenerateMandalaRequestGrid>,
     /// The ground the mandala is projected over. Send width and depth for a compass-aligned rectangle, or polygon for anything else. The x axis runs east and the y axis north, and the mandala is aligned to the compass rather than to the building.
@@ -26331,7 +26331,7 @@ pub struct GenerateMandalaRequestPlotPolygonItem {
     pub y: f64,
 }
 string_enum! {
-    /// Which division of the ground to read: 81-pada is the Paramasayika of Brihat Samhita 53.42, the grid the chapter numbers and names every devata on, and 64-pada is the Manduka of 53.55, for which the chapter gives structure only and no devata names. Defaults to 81-pada.
+    /// Which division of the ground to read. 81-pada is the Paramasayika of Brihat Samhita 53.42, the grid the chapter numbers and names every devata on, and 64-pada is the Manduka of 53.55, for which the chapter gives structure only and no devata names. Defaults to 81-pada.
     GenerateMandalaRequestGrid {
         Variant81Pada = "81-pada",
         Variant64Pada = "64-pada",
@@ -35852,7 +35852,7 @@ pub struct CalculateLuckPillarsRequest {
     /// Which instant starts the sexagenary DAY, which only matters for a birth between 23:00 and 23:59. "midnight" is the classical position of the Ming compendium San Ming Tong Hui: the day turns at 00:00 and 23:00 to 23:59 is the late zi hour of the day that is ending, so the hour stem is taken from that day. "early-zi" turns the whole day at 23:00, the practice in Hong Kong, Taiwan and much of South East Asia. "split-zi" is the compromise most software implements and the default here: the day still turns at 00:00, but the hour stem is taken from the next day. The three give three different answers for a late-evening birth and identical answers for every other birth.
     #[serde(rename = "dayBoundary", skip_serializing_if = "Option::is_none")]
     pub day_boundary: Option<CalculateLuckPillarsRequestDayBoundary>,
-    /// Subject sex, used only to pick the luck-pillar direction: a male born in a yang-stem year and a female born in a yin-stem year run forward through the sexagenary cycle, and the other two combinations run backward. It affects nothing else in the response.
+    /// Subject sex, used only to pick the luck-pillar direction. A male born in a yang-stem year and a female born in a yin-stem year run forward through the sexagenary cycle, and the other two combinations run backward. It affects nothing else in the response.
     pub gender: CalculateLuckPillarsRequestGender,
     /// Which clock the day boundary and the hour branch are read from, so a correction that carries a birth across midnight moves the day pillar with the hour. "clock" is civil time exactly as a birth certificate records it, which is what most calculators use and the default here. "local-mean" shifts to the mean sun over the birth longitude, a correction of up to 59 minutes at the edge of a wide time zone. "solar" adds the equation of time on top of that, up to a further 16 minutes. Both non-civil options need "longitude" in the request and return 400 without it.
     #[serde(rename = "hourClock", skip_serializing_if = "Option::is_none")]
@@ -35897,7 +35897,7 @@ string_enum! {
     }
 }
 string_enum! {
-    /// Subject sex, used only to pick the luck-pillar direction: a male born in a yang-stem year and a female born in a yin-stem year run forward through the sexagenary cycle, and the other two combinations run backward. It affects nothing else in the response.
+    /// Subject sex, used only to pick the luck-pillar direction. A male born in a yang-stem year and a female born in a yin-stem year run forward through the sexagenary cycle, and the other two combinations run backward. It affects nothing else in the response.
     CalculateLuckPillarsRequestGender {
         Male = "male",
         Female = "female",
@@ -36858,7 +36858,7 @@ pub struct CalculateEntrancePadaRequest {
     /// Where the main door sits, in plot coordinates. The point is snapped to the nearest boundary of the plot, so a coordinate read off a drawing that lands slightly inside or outside still resolves. Send this or doorPosition, never both.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub door: Option<CalculateEntrancePadaRequestDoor>,
-    /// Where the main door sits along the facing side, as a fraction from 0 to 1 measured from the corner the chapter starts that side at: the north-east for an east facing, the south-east for a south facing, the south-west for a west facing and the north-west for a north facing. The side carries 8 padas, so to aim at pada n of 8 send its midpoint, (n - 0.5) / 8: 0.0625 for the first pada, 0.4375 for the fourth, 0.9375 for the eighth. The response names the pada the fraction resolved to in ordinalOnSide. Requires a cardinal facing, since an intercardinal facing names no single side. Send this or door, never both.
+    /// Where the main door sits along the facing side, as a fraction from 0 to 1 running clockwise round the plot, so from the north-east corner on an east facing. The side starts at the south-east for a south facing, the south-west for a west facing and the north-west for a north facing, the corners the chapter starts each side at. The side carries 8 padas, so to aim at pada n of 8 send its midpoint, (n - 0.5) / 8: 0.0625 for the first pada, 0.4375 for the fourth, 0.9375 for the eighth. The response names the pada the fraction resolved to in ordinalOnSide. Requires a cardinal facing, since an intercardinal facing names no single side. Send this or door, never both.
     #[serde(rename = "doorPosition", skip_serializing_if = "Option::is_none")]
     pub door_position: Option<f64>,
     /// Direction the front of the house looks out toward, one of the eight compass sectors. Case and punctuation are folded, so north-east, northeast and NorthEast all resolve. Send this or facingDegrees, never both.
@@ -36867,7 +36867,7 @@ pub struct CalculateEntrancePadaRequest {
     /// Direction the front of the house looks out toward, as a compass bearing in degrees clockwise from true north, measured looking OUT from the building. The same convention the feng shui facing endpoints use, so a bearing works unchanged across the two domains. Send this or facing, never both.
     #[serde(rename = "facingDegrees", skip_serializing_if = "Option::is_none")]
     pub facing_degrees: Option<f64>,
-    /// Which division of the ground to read: 81-pada is the Paramasayika of Brihat Samhita 53.42, the grid the chapter numbers and names every devata on, and 64-pada is the Manduka of 53.55, for which the chapter gives structure only and no devata names. Defaults to 81-pada.
+    /// Which division of the ground to read. 81-pada is the Paramasayika of Brihat Samhita 53.42, the grid the chapter numbers and names every devata on, and 64-pada is the Manduka of 53.55, for which the chapter gives structure only and no devata names. Defaults to 81-pada.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub grid: Option<CalculateEntrancePadaRequestGrid>,
     /// The ground the mandala is projected over. Send width and depth for a compass-aligned rectangle, or polygon for anything else. The x axis runs east and the y axis north, and the mandala is aligned to the compass rather than to the building.
@@ -36907,7 +36907,7 @@ pub struct CalculateEntrancePadaRequestPlotPolygonItem {
     pub y: f64,
 }
 string_enum! {
-    /// Which division of the ground to read: 81-pada is the Paramasayika of Brihat Samhita 53.42, the grid the chapter numbers and names every devata on, and 64-pada is the Manduka of 53.55, for which the chapter gives structure only and no devata names. Defaults to 81-pada.
+    /// Which division of the ground to read. 81-pada is the Paramasayika of Brihat Samhita 53.42, the grid the chapter numbers and names every devata on, and 64-pada is the Manduka of 53.55, for which the chapter gives structure only and no devata names. Defaults to 81-pada.
     CalculateEntrancePadaRequestGrid {
         Variant81Pada = "81-pada",
         Variant64Pada = "64-pada",
@@ -42373,7 +42373,7 @@ pub struct BaziReportRequest {
     /// Output format: pdf (a print-ready PDF, base64 in the pdf field), html (one self-contained HTML document in the html field) or markdown (CommonMark in the markdown field).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub format: Option<BaziReportRequestFormat>,
-    /// Subject sex, used only to pick the luck-pillar direction: a male born in a yang-stem year and a female born in a yin-stem year run forward through the sexagenary cycle, and the other two combinations run backward. It affects nothing else in the response.
+    /// Subject sex, used only to pick the luck-pillar direction. A male born in a yang-stem year and a female born in a yin-stem year run forward through the sexagenary cycle, and the other two combinations run backward. It affects nothing else in the response.
     pub gender: BaziReportRequestGender,
     /// Which clock the day boundary and the hour branch are read from, so a correction that carries a birth across midnight moves the day pillar with the hour. "clock" is civil time exactly as a birth certificate records it, which is what most calculators use and the default here. "local-mean" shifts to the mean sun over the birth longitude, a correction of up to 59 minutes at the edge of a wide time zone. "solar" adds the equation of time on top of that, up to a further 16 minutes. Both non-civil options need "longitude" in the request and return 400 without it.
     #[serde(rename = "hourClock", skip_serializing_if = "Option::is_none")]
@@ -42444,7 +42444,7 @@ string_enum! {
     }
 }
 string_enum! {
-    /// Subject sex, used only to pick the luck-pillar direction: a male born in a yang-stem year and a female born in a yin-stem year run forward through the sexagenary cycle, and the other two combinations run backward. It affects nothing else in the response.
+    /// Subject sex, used only to pick the luck-pillar direction. A male born in a yang-stem year and a female born in a yin-stem year run forward through the sexagenary cycle, and the other two combinations run backward. It affects nothing else in the response.
     BaziReportRequestGender {
         Male = "male",
         Female = "female",
@@ -43831,7 +43831,7 @@ string_enum! {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct AnalyzeKarmicLessonsRequest {
-    /// Full birth name to analyze for missing numbers. A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// Full birth name to analyze for missing numbers. Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     #[serde(rename = "fullName")]
     pub full_name: String,
 }
@@ -43852,7 +43852,7 @@ pub struct CalculateBirthDayRequest {
 pub struct CalculateBridgeNumbersRequest {
     /// Birth day (1 to 31)
     pub day: i64,
-    /// Full birth name as it appears on the birth certificate, first, middle and last names separated by spaces. Used to calculate the Expression, Soul Urge and Personality numbers. A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// Full birth name as it appears on the birth certificate, first, middle and last names separated by spaces. Used to calculate the Expression, Soul Urge and Personality numbers. Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     #[serde(rename = "fullName")]
     pub full_name: String,
     /// Birth month (1 to 12)
@@ -43864,14 +43864,14 @@ pub struct CalculateBridgeNumbersRequest {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateBusinessNameRequest {
-    /// The business or brand name to evaluate. A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// The business or brand name to evaluate. Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     pub name: String,
 }
 /// Request body of `calculateChaldean`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateChaldeanRequest {
-    /// The name to analyze. Chaldean tradition uses the name a person is most known by, not necessarily the full legal birth name. It needs at least one vowel (A, E, I, O, U) and one consonant, since the Soul Urge is read from the vowels and the Personality from the consonants; Y counts as a consonant. A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// The name to analyze. Chaldean tradition uses the name a person is most known by, not necessarily the full legal birth name. It needs at least one vowel (A, E, I, O, U) and one consonant, since the Soul Urge is read from the vowels and the Personality from the consonants; Y counts as a consonant. Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     pub name: String,
 }
 /// Path and query parameters of `calculateDrishti`.
@@ -43882,14 +43882,14 @@ pub struct CalculateDrishtiParams {}
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateDualRequest {
-    /// The name to analyze in both systems. A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// The name to analyze in both systems. Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     pub name: String,
 }
 /// Request body of `calculateExpression`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateExpressionRequest {
-    /// Full birth name (first, middle, last). A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// Full birth name (first, middle, last). Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     #[serde(rename = "fullName")]
     pub full_name: String,
 }
@@ -43934,7 +43934,7 @@ pub struct CalculateMaturityRequest {
     /// Your Expression number (1-9, 11, 22, 33). Optional if fullName is provided.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expression: Option<i64>,
-    /// Full birth name to calculate the Expression number automatically. Use instead of passing expression directly. A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// Full birth name to calculate the Expression number automatically. Use instead of passing expression directly. Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     #[serde(rename = "fullName", skip_serializing_if = "Option::is_none")]
     pub full_name: Option<String>,
     /// Your Life Path number (1-9, 11, 22, 33). Optional if year, month, day are provided.
@@ -44062,7 +44062,7 @@ pub struct CalculatePersonalYearResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculatePersonalityRequest {
-    /// Full birth name. Its consonants give the Personality number, so a name with none is refused. A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// Full birth name. Its consonants give the Personality number, so a name with none is refused. Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     #[serde(rename = "fullName")]
     pub full_name: String,
 }
@@ -44089,7 +44089,7 @@ pub struct CalculateProfileResponse {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[non_exhaustive]
 pub struct CalculateSoulUrgeRequest {
-    /// Full birth name. Its vowels A, E, I, O and U give the Soul Urge, so a name with none is refused. A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// Full birth name. Its vowels A, E, I, O and U give the Soul Urge, so a name with none is refused. Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     #[serde(rename = "fullName")]
     pub full_name: String,
 }
@@ -44173,7 +44173,7 @@ pub struct CastDailyReadingRequest {
     /// Date for the reading in YYYY-MM-DD format. Defaults to today (UTC). Useful for viewing past daily readings or pre-generating future ones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
-    /// Optional seed for reproducible readings. Same seed + same date = same hexagram every time. Pass any unique identifier (userId, email hash, session token) to give each user their own hexagram for the day. Without a seed every caller receives the same shared hexagram of the day.
+    /// Pass a per-user id (userId, email hash, session token) so each user gets their own hexagram of the day; without one every caller shares the same hexagram. Same seed + same date = same hexagram every time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
 }
@@ -44206,7 +44206,7 @@ pub struct CastYesNoRequest {
     /// Your specific yes/no question. Be clear and focused. Good: "Should I move to a new city?" Bad: "What should I do about my life?" The more specific the question, the more useful the tarot guidance.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub question: Option<String>,
-    /// Optional seed for reproducible results. The same seed always draws the same card, whatever the question, so build it from your user and the question (for example `user-42:` plus a hash of the question) to give each question one answer. Useful for testing, sharing readings, or ensuring consistency. Omit for random draws each time.
+    /// Optional seed. One seed draws the same card whatever the question, so build it from the user and the question (`user-42:` plus a hash of the question) to give each question one answer. Omit for a random draw.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
 }
@@ -44217,7 +44217,7 @@ pub struct CheckKarmicDebtRequest {
     /// Birth day (checks Birth Day on its own, and Life Path with year and month)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub day: Option<i64>,
-    /// Full birth name (checks Expression, Soul Urge, Personality). A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// Full birth name (checks Expression, Soul Urge, Personality). Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     #[serde(rename = "fullName", skip_serializing_if = "Option::is_none")]
     pub full_name: Option<String>,
     /// Birth month (checks Life Path)
@@ -44252,7 +44252,7 @@ pub struct GenerateNumerologyChartRequest {
     pub current_year: Option<i64>,
     /// Birth day (1-31)
     pub day: i64,
-    /// Full birth name as it appears on the birth certificate. Used for every letter-based number in the chart: Expression, Soul Urge, Personality, Karmic Lessons, Hidden Passion, Subconscious Self and the special letters. A name in any script is converted to Latin letters before it is counted, Cyrillic and Greek as the passport spelling and accents folded to the base letter, and the calculation lists the letters counted. For a script that does not write its vowels, send the Latin spelling the person uses.
+    /// Full birth name as it appears on the birth certificate. Used for every letter-based number in the chart: Expression, Soul Urge, Personality, Karmic Lessons, Hidden Passion, Subconscious Self and the special letters. Any script is read; for one that does not write its vowels, send the Latin spelling the person uses. Cyrillic and Greek are converted as the passport spelling, accents fold to the base letter, and the calculation lists the letters counted.
     #[serde(rename = "fullName")]
     pub full_name: String,
     /// Birth month (1-12)
@@ -44362,7 +44362,7 @@ pub struct GetDailyAngelNumberRequest {
     /// Date for the reading in YYYY-MM-DD format. Defaults to today (UTC). Useful for viewing past daily readings or pre-generating future ones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
-    /// Optional seed for reproducible readings. Same seed + same date = same angel number every time. Pass any unique identifier (userId, email hash, session token) to give each user their own angel number for the day. Without a seed every caller receives the same shared angel number of the day.
+    /// Pass a per-user id (userId, email hash, session token) so each user gets their own angel number of the day; without one every caller shares the same angel number. Same seed + same date = same angel number every time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
 }
@@ -44373,7 +44373,7 @@ pub struct GetDailyBiorhythmRequest {
     /// Date for the reading in YYYY-MM-DD format. Defaults to today (UTC). Useful for viewing past daily readings or pre-generating future ones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
-    /// Optional seed for reproducible readings. Same seed + same date = same reading every time. Pass any unique identifier (userId, email hash, session token) to give each user their own reading for the day. Without a seed every caller receives the same shared reading of the day.
+    /// Pass a per-user id (userId, email hash, session token) so each user gets their own reading of the day; without one every caller shares the same reading. Same seed + same date = same reading every time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
 }
@@ -44384,7 +44384,7 @@ pub struct GetDailyCardRequest {
     /// Date for the reading in YYYY-MM-DD format. Defaults to today (UTC). Useful for viewing past daily readings or pre-generating future ones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
-    /// Optional seed for reproducible readings. Same seed + same date = same card every time. Pass any unique identifier (userId, email hash, session token) to give each user their own card for the day. Without a seed every caller receives the same shared card of the day.
+    /// Pass a per-user id (userId, email hash, session token) so each user gets their own card of the day; without one every caller shares the same card. Same seed + same date = same card every time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
 }
@@ -44395,7 +44395,7 @@ pub struct GetDailyCrystalRequest {
     /// Date for the reading in YYYY-MM-DD format. Defaults to today (UTC). Useful for viewing past daily readings or pre-generating future ones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
-    /// Optional seed for reproducible readings. Same seed + same date = same crystal every time. Pass any unique identifier (userId, email hash, session token) to give each user their own crystal for the day. Without a seed every caller receives the same shared crystal of the day.
+    /// Pass a per-user id (userId, email hash, session token) so each user gets their own crystal of the day; without one every caller shares the same crystal. Same seed + same date = same crystal every time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
 }
@@ -44435,7 +44435,7 @@ pub struct GetDailyDreamSymbolRequest {
     /// Date for the reading in YYYY-MM-DD format. Defaults to today (UTC). Useful for viewing past daily readings or pre-generating future ones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
-    /// Optional seed for reproducible readings. Same seed + same date = same symbol every time. Pass any unique identifier (userId, email hash, session token) to give each user their own symbol for the day. Without a seed every caller receives the same shared symbol of the day.
+    /// Pass a per-user id (userId, email hash, session token) so each user gets their own symbol of the day; without one every caller shares the same symbol. Same seed + same date = same symbol every time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
 }
@@ -44446,7 +44446,7 @@ pub struct GetDailyHexagramRequest {
     /// Date for the reading in YYYY-MM-DD format. Defaults to today (UTC). Useful for viewing past daily readings or pre-generating future ones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
-    /// Optional seed for reproducible readings. Same seed + same date = same hexagram every time. Pass any unique identifier (userId, email hash, session token) to give each user their own hexagram for the day. Without a seed every caller receives the same shared hexagram of the day.
+    /// Pass a per-user id (userId, email hash, session token) so each user gets their own hexagram of the day; without one every caller shares the same hexagram. Same seed + same date = same hexagram every time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
 }
@@ -44457,7 +44457,7 @@ pub struct GetDailyNumberRequest {
     /// Date for the reading in YYYY-MM-DD format. Defaults to today (UTC). Useful for viewing past daily readings or pre-generating future ones.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
-    /// Optional seed for reproducible readings. Same seed + same date = same number every time. Pass any unique identifier (userId, email hash, session token) to give each user their own number for the day. Without a seed every caller receives the same shared number of the day.
+    /// Pass a per-user id (userId, email hash, session token) so each user gets their own number of the day; without one every caller shares the same number. Same seed + same date = same number every time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
 }
